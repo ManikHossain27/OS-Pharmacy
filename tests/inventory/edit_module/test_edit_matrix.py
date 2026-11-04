@@ -12,7 +12,7 @@ import pytest
 
 from tests.inventory.edit_module.helpers import (
     bill, edit_fields, edit_line, final_price, history_changes, num, record_row, reopen_edit, update)
-from utils.inventory_scenarios import LineSpec
+from utils.inventory.inventory_scenarios import LineSpec
 
 P2 = LineSpec("P2", box_qty=1, btp_vat_per_box=80, retail=120, wholesale=100, min_qty=0, rack="C3")
 
@@ -194,7 +194,7 @@ class TestEditDiscount:
 
 
 def _record_page(page):
-    from pages.inventory_record_page import InventoryRecordPage
+    from pages.inventory.inventory_record_page import InventoryRecordPage
     return InventoryRecordPage(page)
 
 

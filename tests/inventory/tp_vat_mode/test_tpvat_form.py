@@ -11,7 +11,7 @@ from __future__ import annotations
 import allure
 import pytest
 
-from utils.tpvat_calc import SYSTEM_VAT_RATE, vat_for
+from utils.inventory.tpvat_calc import SYSTEM_VAT_RATE, vat_for
 
 pytestmark = [pytest.mark.inventory, pytest.mark.ui]
 

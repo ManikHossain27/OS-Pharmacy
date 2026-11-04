@@ -10,8 +10,8 @@ from __future__ import annotations
 import allure
 import pytest
 
-from pages.inventory_edit_page import EDIT_URL, InventoryEditPage
-from pages.inventory_record_page import InventoryRecordPage
+from pages.inventory.inventory_edit_page import EDIT_URL, InventoryEditPage
+from pages.inventory.inventory_record_page import InventoryRecordPage
 from tests.inventory.edit_module.helpers import edit_line, num, record_row
 
 @pytest.fixture()

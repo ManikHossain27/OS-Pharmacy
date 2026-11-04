@@ -1,4 +1,4 @@
-"""Prove utils.tpvat_calc matches the workbook's 'TP per vat mode (2)' sheet.
+"""Prove utils.inventory.tpvat_calc matches the workbook's 'TP per vat mode (2)' sheet.
 
 Fills a temp copy of the workbook with N random products (default 300) under a
 number of discount / payment / less scenarios, recalculates it with pycel and
@@ -18,7 +18,7 @@ import openpyxl
 from pycel import ExcelCompiler
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from utils.tpvat_calc import TpVatLine, build, vat_for  # noqa: E402
+from utils.inventory.tpvat_calc import TpVatLine, build, vat_for  # noqa: E402
 
 XLSX = Path(__file__).resolve().parent.parent / "Knowledge/Inventory Management/PMS_Innventory Calculation (Non Rounded).xlsx"
 SHEET = "TP per vat mode (2)"

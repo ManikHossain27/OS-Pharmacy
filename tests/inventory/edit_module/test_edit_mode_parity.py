@@ -11,12 +11,12 @@ from __future__ import annotations
 import allure
 import pytest
 
-from pages.inventory_edit_page import EDIT_CHECKOUT_URL
-from pages.inventory_record_page import InventoryRecordPage
+from pages.inventory.inventory_edit_page import EDIT_CHECKOUT_URL
+from pages.inventory.inventory_record_page import InventoryRecordPage
 from tests.inventory.edit_module.conftest import _OTHER_MODES
 from tests.inventory.edit_module.helpers import (
     add_product, edit_fields, edit_line, history_changes, num, pay_and_update, record_row, reopen_edit, update)
-from utils.inventory_scenarios import LineSpec
+from utils.inventory.inventory_scenarios import LineSpec
 
 @pytest.fixture()
 def mode_edit(page, mode_saved):

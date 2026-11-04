@@ -4,10 +4,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
 
-from pages.inventory_return_page import InventoryReturnPage, InventoryReturnRecordPage
-from pages.my_products_page import MyProductsPage
-from pages.supplier_list_page import SupplierListPage
-from utils.inventory_calc import excel_round
+from pages.inventory.inventory_return_page import InventoryReturnPage, InventoryReturnRecordPage
+from pages.products.my_products_page import MyProductsPage
+from pages.customization.supplier_list_page import SupplierListPage
+from utils.inventory.inventory_calc import excel_round
 
 TOL = 0.011
 

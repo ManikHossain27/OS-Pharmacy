@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 from config import settings  # noqa: E402
-from pages.pharmacy_selection_page import PharmacySelectionPage  # noqa: E402
+from pages.common.pharmacy_selection_page import PharmacySelectionPage  # noqa: E402
 from utils import auth  # noqa: E402
 
 OPTION = ".ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option"

@@ -6,8 +6,8 @@ import allure
 import pytest
 
 from config import settings
-from pages.inventory_config_page import InventoryConfigPage
-from pages.pharmacy_selection_page import PharmacySelectionPage
+from pages.inventory.inventory_config_page import InventoryConfigPage
+from pages.common.pharmacy_selection_page import PharmacySelectionPage
 from tests.inventory.config_module.conftest import DEFAULT_OPENING, DEFAULT_VAT
 
 ROUND = pytest.approx

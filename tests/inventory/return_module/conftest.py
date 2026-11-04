@@ -14,15 +14,15 @@ from pathlib import Path
 
 import pytest
 
-from pages.inventory_return_page import InventoryReturnPage, InventoryReturnRecordPage
-from pages.supplier_list_page import SupplierListPage
+from pages.inventory.inventory_return_page import InventoryReturnPage, InventoryReturnRecordPage
+from pages.customization.supplier_list_page import SupplierListPage
 from tests.inventory.default_mode.conftest import (  # noqa: F401
     catalogue, context, default_inventory, flow, page, pharmacy, run_tag)
 from tests.inventory.edit_module.conftest import (  # noqa: F401
     Saved, create, create_in, create_inventory, mode, mode_saved, record, saved)
 from tests.inventory.opening_stock_mode.conftest import opening_inventory  # noqa: F401
 from tests.inventory.tp_vat_mode.conftest import tpvat_inventory  # noqa: F401
-from utils.inventory_scenarios import CART_SHAPES, LineSpec
+from utils.inventory.inventory_scenarios import CART_SHAPES, LineSpec
 
 # Large, unequal quantities so many returns can draw on the same batches without running a batch dry.
 POOL_LINES = (LineSpec("P0", box_qty=2000, btp_vat_per_box=33.3, retail=60, wholesale=50, min_qty=5, rack="A1"),

@@ -1,6 +1,8 @@
 """Shared set-up steps for the Sale tests: put a real walk-in (or registered-customer) sale into Sale Record."""
 from __future__ import annotations
 
+import re
+
 from tests.sale.conftest import PRODUCT, PRODUCT_2
 
 PRICE = 50
@@ -33,3 +35,9 @@ def sell_two_lines(sale, checkout, discount_tk=None) -> None:
         checkout.set_overall_discount(discount_tk, unit="Tk")
     status, body = checkout.complete_once()
     assert status is not None and status < 300, f"set-up sale failed: {status} {body[:200]}"
+
+
+def money(text: str) -> float:
+    """The first number in a text such as 'Tk 1,250.50' (nan when there is none)."""
+    m = re.search(r"-?[\d,]+(?:\.\d+)?", (text or "").replace("Tk", ""))
+    return float(m.group().replace(",", "")) if m else float("nan")

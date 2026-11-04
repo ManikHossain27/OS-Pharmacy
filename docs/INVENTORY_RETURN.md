@@ -1,6 +1,6 @@
 # Inventory Return - test suite
 
-Suite: `tests/inventory/return_module/` (page objects in `pages/inventory_return_page.py`).
+Suite: `tests/inventory/return_module/` (page objects in `pages/inventory/inventory_return_page.py`).
 Run (headed, serial): `python -m pytest tests/inventory/return_module --headed-run -p no:cacheprovider`.
 
 ## Rules the suite verifies (product-owner answers)

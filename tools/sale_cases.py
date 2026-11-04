@@ -90,6 +90,7 @@ ACTUAL.update({
     "TC-SALE-PC-20": ("Wholesale shows Last Purchase/box Tk 33.20, Sale Price/box Tk 50.00, Qty Box; the click also saved businessType WHOLESALE for every session (PUT sales-configs/update/598); restored to RETAIL.", "BUG-SALE-014", "", ""),
     "TC-SALE-HS-01": ("Hold Current Sale held the cart immediately; no note field was offered.", "", ".playwright-mcp/hold-list.png", "SRS: optional reference note."),
     "TC-SALE-HS-02": ("Hold without note: cart cleared, Hold List badge 1; list shows Hold Id 1, Walk in Customer, 27 Oct 2026 01:21 pm, 1 items, Tk 135.", "", ".playwright-mcp/hold-list.png", ""),
+    "TC-SALE-HS-05": ("2 pcs of 3BIOTIC 100GM held, stock then sold to 0, hold resumed (line back, entry removed), Complete Sale refused: 400 'Not enough stock of 3BIOTIC 100GM: available 0, requested 2'.", "", "", "Manual finish 2026-11-01; automated test test_held_cart_does_not_reserve_stock not yet green end to end."),
     "TC-SALE-HS-03": ("Resume restored 3 pc, Tk 50, 10 %, Tk 135.00; entry removed; Hold List badge 0 and disabled.", "", "", ""),
     "TC-SALE-CK-02": ("#SALE_20261027_01: Tk 100 paid CASH, status Paid, profit 85.36; stock -2; Treasury cash +100; Dashboard Sales Tk 100.", "", ".playwright-mcp/sale1-details.png", ""),
     "TC-SALE-CK-09": ("Dialog 'Payment Shortfall - Settlement Choice' > Less & Sale / Discount: #SALE_20261027_02 bill Tk 80 (-Tk 20 disc), Paid, profit 65.36 (85.36 - 20); Treasury +80.", "", ".playwright-mcp/underpay-after.png", ""),
@@ -108,7 +109,7 @@ ACTUAL.update({
     "TC-SALE-RT-03": ("Sale #02 (Tk 100, Less Tk 20): returning 1 of 2 pcs shows Return to Customer Tk 40.00 (Total was Tk 80, Revised Tk 40).", "", ".playwright-mcp/return-checkout2.png", ""),
     "TC-SALE-RT-05": ("Partial return of 1 of 2 pcs completed ('Sale return has been submitted successfully').", "", "", "Over-return not run (worker C failed)."),
     "TC-SALE-RT-09": ("Net realised price used the Tk 20 less-deficit (40 not 50).", "", "", ""),
-    "TC-SALE-RT-10": ("Product stock rose 1,08,410 -> 1,08,411 after the return. FEFO test: after returning a whole sale the pieces went back to the earlier-expiry batch they came from.", "", "", "Automated: tests/sale/test_fefo_batches.py::test_return_restores_the_source_batch (PASSED 2026-10-29)."),
+    "TC-SALE-RT-10": ("Product stock rose 1,08,410 -> 1,08,411 after the return. FEFO test: after returning a whole sale the pieces went back to the earlier-expiry batch they came from.", "", "", "Automated: tests/sale/stock/test_fefo_batches.py::test_return_restores_the_source_batch (PASSED 2026-10-29)."),
     "TC-SALE-RT-11": ("Dashboard Sale Summary: Customer Return Tk 40, Profit 351 -> 319; Sale Record Profit 321 -> 289 (-32).", "", "", ""),
     "TC-SALE-RT-12": ("Cash refund of Tk 40: Cash stayed Tk 3,29,740, 'out Tk 0', Total Treasury 33,23,620, Cash Closer expected Tk 385.", "BUG-SALE-009", "", ""),
     "TC-SALE-RT-13": ("Walk-in return refund did not reduce Treasury cash (see RT-12).", "BUG-SALE-009", "", ""),
@@ -142,9 +143,9 @@ ACTUAL.update({
     "TC-SALE-CK-16": ("Walk-in, Tk 30 CASH + Tk 20 CARD (+ button adds a row; Due auto-updates to 0): sale #SALE_20261027_07 Paid, payments 'CASH | CARD', profit Tk 42.68.", "", "split-payment checkout (screenshot not kept)", "Per-tender treasury split not checked."),
     "TC-SALE-SR-03": ("Search 20261027_04, Manik, 8801521503629 and 'Manik' with spaces find #04; full id SALE_20261027_02, 20261027_02 and 'walk' return no rows; '_02' returns #06 and #04.", "BUG-SALE-018", "", ""),
     "TC-SALE-SR-04": ("Status options Paid/Due/Cancelled/Returned (Cancelled -> 1 row); Payment CASH 3 rows / CARD 1 row; Channel Counter (POS)/Online Store; Sold By empty.", "", "", "OBS-SALE-013; date range not run."),
-    "TC-SALE-SR-05": ("Headers have no sorters; paging shows 'Showing 1-6 of 6', 10 per page.", "", "", "OBS-SALE-014."),
+    "TC-SALE-SR-05": ("2026-11-01, 82 sales in range: page sizes 10/20/50/100; 'Showing 81-82 of 82' on page 9; pages 1 and 2 at 10 per page equal page 1 at 20; no overlap between pages. Headers have no sorters (the SRS does not ask for sorting).", "", "", "OBS-SALE-014."),
     "TC-SALE-SR-07": ("Row Actions > Edit Sale opens /sale/edit/62 with the sale lines, Retail/Wholesale, search and cart.", "", "", "Saving an edit and Edit History not run."),
-    "TC-SALE-RT-06": ("Return Qty 3 on a 2-pc sale: box keeps 3, refund capped at Tk 100, no message.", "BUG-SALE-020", "", "Complete Return not attempted. Automated 2026-10-29: a second return above what is left is refused (Go to Return Checkout is disabled) - tests/sale/test_sale_return.py::test_return_beyond_remaining_is_refused PASSED."),
+    "TC-SALE-RT-06": ("Return Qty 3 on a 2-pc sale: box keeps 3, refund capped at Tk 100, no message.", "BUG-SALE-020", "", "Complete Return not attempted. Automated 2026-10-29: a second return above what is left is refused (Go to Return Checkout is disabled) - tests/sale/returns/test_sale_return.py::test_return_beyond_remaining_is_refused PASSED."),
     "TC-SALE-RT-07": ("0 and -1 accepted (refund Tk 0), 0.5 -> Tk 25, 'abc' kept in the box; no inline error.", "BUG-SALE-020", "", ""),
     "TC-SALE-RT-14": ("Return Sale on Cancelled #SALE_20261027_01 opens /sale-return?saleId=59 with the lines, no block or message.", "BUG-SALE-019", "", "Complete Return not attempted."),
 })
@@ -257,11 +258,12 @@ ACTUAL.update({
     "TC-SALE-IV-08": ('Return preview of #27: TEST PRODUCT 2 pcs Tk 81, 3-C 2 pcs Tk 63 = 144.', '', '', ''),
     "TC-SALE-IV-10": ('The overall discount was applied to the line-discounted item as well.', 'BUG-SALE-037', '', ''),
     "TC-SALE-IV-12": ('Two tabs clicking Complete Sale together on one cart: two 201 responses.', 'BUG-SALE-022', '', ''),
-    "TC-SALE-IV-02": ('3BIOTIC 100GM: batch 2 (later expiry, Tk 240/box) bought first, batch 1 (earlier expiry, Tk 120/box) second; selling 1 pc was costed at batch 1 per-piece cost.', '', '', 'Automated: tests/sale/test_fefo_batches.py::test_sale_takes_earliest_expiry_batch (PASSED 2026-10-29).'),
-    "TC-SALE-IV-03": ('Batches of 1 pc each (Tk 120 and Tk 240); selling 2 pcs took 1 pc from each batch.', '', '', 'Automated: tests/sale/test_fefo_batches.py::test_sale_spills_into_next_batch (PASSED 2026-10-29). Cost per batch is checked as the line total.'),
-    "TC-SALE-IV-07": ('Out of Stock Sale ON, both batches in stock, sold 2 pcs more than all stock: Sale Details Cost shows Pending for the line instead of batch cost plus fallback cost.', 'BUG-SALE-041', '', 'Automated: tests/sale/test_fefo_batches.py::test_oversell_is_costed (FAILED on the bug, 2026-10-29).'),
-    "TC-SALE-IV-14": ('Not run: needs Stock Adjust / purchase set-up.', '', '', ''),
-    "TC-SALE-PC-21": ('Sampled ACI products (6) all had a sale price.', '', '', ''),
+    "TC-SALE-IV-02": ('3BIOTIC 100GM: batch 2 (later expiry, Tk 240/box) bought first, batch 1 (earlier expiry, Tk 120/box) second; selling 1 pc was costed at batch 1 per-piece cost.', '', '', 'Automated: tests/sale/stock/test_fefo_batches.py::test_sale_takes_earliest_expiry_batch (PASSED 2026-10-29).'),
+    "TC-SALE-IV-03": ('Batches of 1 pc each (Tk 120 and Tk 240); selling 2 pcs took 1 pc from each batch.', '', '', 'Automated: tests/sale/stock/test_fefo_batches.py::test_sale_spills_into_next_batch (PASSED 2026-10-29). Cost per batch is checked as the line total.'),
+    "TC-SALE-IV-07": ('Out of Stock Sale ON, both batches in stock, sold 2 pcs more than all stock: Sale Details Cost shows Pending for the line instead of batch cost plus fallback cost.', 'BUG-SALE-041', '', 'Automated: tests/sale/stock/test_fefo_batches.py::test_oversell_is_costed (FAILED on the bug, 2026-10-29).'),
+    "TC-SALE-IV-11": ("2026-11-01 automated: 3BIOTIC with an expired batch (15 Jan 2025, Tk 120) and an active batch (Tk 240); a 1 pc sale cost Tk 120, so the expired batch was sold first (the active one remained).", 'BUG-SALE-030', '', 'tests/sale/stock/test_fefo_batches.py::test_expired_batch_is_skipped. Inventory also accepts a past expiry date without a warning.'),
+    "TC-SALE-IV-14": ('2026-11-01: two batches bought (INV_20261101_10/_11), sale #157 of 1 pc took the early-expiry batch, Stock Adjust (Missing) #INV_20261101_12 emptied the rest; Product Details shows 0 batches and the Stock Adjust Record lists the adjustment. No screen shows a stock history with the sale line and invoice id.', '', '', 'Blocked on a requirement gap: where should the sale line appear in the stock history?'),
+    "TC-SALE-PC-21": ('Sampled ACI products (6) all had a sale price. 2026-11-01: My Products > Add New Product refuses a product without prices (Product Type, Company, Retail and Wholesale price per box are all required), so a price-less product cannot be created from the UI; nothing was created.', '', '', 'The creation-time "price required" rule holds; the POS behaviour for a price-less product cannot be reached without a data import.'),
     "TC-SALE-LY-03": ("QA Due Cust (loyalty off) bought 3 pcs Tk 150: points '-', orders 1, spent Tk 150.", '', '', ''),
     "TC-SALE-SR-07": ("Edit Sale: qty 2 -> 1, Profit & Sale on the excess: 'Sale has been updated successfully'; row bill Tk 50, paid Tk 100, status Advance; Change History has 2 entries.", '', '', 'Status Advance for a walk-in: BUG-SALE-008.'),
     "TC-SALE-SR-08": ("Edit price to Tk 5: 'Selling TEST PRODUCT below cost is not allowed for this pharmacy'; edit of #27 (has a return): 'Sale SALE_20261027_27 is not editable'.", '', '', 'Qty 0 not run.'),
@@ -290,8 +292,8 @@ ACTUAL.update({
     "TC-SALE-CK-31": ('Summary: Total Price 170, Discount Amount 16, Round Off 0, Final 144 - the Tk 10 line discount is not shown.', 'BUG-SALE-044', '', ''),
     "TC-SALE-CK-32": ('Tender list CASH / BANK / CARD / MFS; CASH 30 + CARD 20 split completed (#SALE_20261027_07).', '', '', 'Per-tender Treasury effect not checked.'),
     "TC-SALE-CA-12": ('Cashier panel fields: Discount, Card Commission, Customer Paid + tender, Cash Received, Note; no quantity control.', 'BUG-SALE-045', '', ''),
-    "TC-SALE-RT-18": ("Customer Ledger shows static demo data instead of the customer's own entries.", 'BUG-SALE-007', '', ''),
-    "TC-SALE-NF-12": ('No audit / security log screen is exposed in the UI.', '', '', ''),
+    "TC-SALE-RT-18": ("2026-11-01 re-check: Manik Hossain's Customer Ledger still lists the same 7 hard-coded rows (#INV-31 to #PAY-CUS-37, Opening Tk 309 Cr, Closing Tk 209 Cr) and none of his 6 real sales or any return.", 'BUG-SALE-007', '', ''),
+    "TC-SALE-NF-12": ('2026-11-01: no audit / security log screen anywhere (all sidebar groups swept, /audit-log, /activity-log, /logs, /security-log are 404, User List has only Last Active).', 'BUG-SALE-061', '', ''),
 })
 
 ACTUAL.update({
@@ -323,8 +325,8 @@ ACTUAL.update({
 })
 
 ACTUAL.update({
-    "TC-SALE-CU-13": ('Double-click Confirm New Customer: 2 create requests; one customer created, the second rejected as a duplicate phone with an error toast.', 'BUG-SALE-057', '', 'Automated: tests/sale/test_double_submit.py.'),
-    "TC-SALE-RT-16": ("Double-click Complete Sale Return: 2 POSTs, one return (#20); the second answered 'exceeds the remaining 0 on this line' and an error toast appeared.", 'BUG-SALE-057', '', 'Automated: tests/sale/test_double_submit.py.'),
+    "TC-SALE-CU-13": ('Double-click Confirm New Customer: 2 create requests; one customer created, the second rejected as a duplicate phone with an error toast.', 'BUG-SALE-057', '', 'Automated: tests/sale/cross_feature/test_double_submit.py.'),
+    "TC-SALE-RT-16": ("Double-click Complete Sale Return: 2 POSTs, one return (#20); the second answered 'exceeds the remaining 0 on this line' and an error toast appeared.", 'BUG-SALE-057', '', 'Automated: tests/sale/cross_feature/test_double_submit.py. 2026-11-02, test_sale_return_flows.py: with a partial quantity (1 of 2 pcs) a double click created TWO returns (both 201), a duplicate refund.'),
 })
 
 def _status(cell: str) -> str:

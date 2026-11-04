@@ -14,12 +14,12 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
-from pages.add_product_page import AddProductPage
-from pages.barcode_generator_page import BarcodeGeneratorPage
-from pages.company_page import CompanyPage
-from pages.generic_page import GenericPage
-from pages.my_products_page import MyProductsPage
-from pages.product_type_page import ProductTypePage
+from pages.products.add_product_page import AddProductPage
+from pages.products.barcode_generator_page import BarcodeGeneratorPage
+from pages.customization.company_page import CompanyPage
+from pages.customization.generic_page import GenericPage
+from pages.products.my_products_page import MyProductsPage
+from pages.customization.product_type_page import ProductTypePage
 from utils import data_generator as dg
 
 pytestmark = [pytest.mark.integration]

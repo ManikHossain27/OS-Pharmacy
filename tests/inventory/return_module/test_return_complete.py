@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 import allure
 import pytest
 
-from pages.inventory_return_page import InventoryReturnPage, InventoryReturnRecordPage
+from pages.inventory.inventory_return_page import InventoryReturnPage, InventoryReturnRecordPage
 from tests.inventory.return_module.helpers import (
     TOL, batch_stock, checkout_and_complete, detail, expected_summary, supplier_balance)
 

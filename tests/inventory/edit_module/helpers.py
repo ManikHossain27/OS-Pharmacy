@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass
 
 from tests.inventory.edit_module.conftest import PAYMENT_METHOD
-from utils.inventory_calc import excel_round
+from utils.inventory.inventory_calc import excel_round
 
 
 def num(text: str) -> float:
@@ -37,7 +37,7 @@ def edit_line(edit, index: int, box_qty: int) -> None:
 
 def reopen_edit(page, record, inventory_id: str):
     """Leave the current screen and open Edit Inventory for ``inventory_id`` again (fresh load from the server)."""
-    from pages.inventory_edit_page import InventoryEditPage
+    from pages.inventory.inventory_edit_page import InventoryEditPage
     return InventoryEditPage(page).open_for(record.open(), inventory_id)
 
 

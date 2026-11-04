@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import allure
 
-from pages.base_page import BasePage
+from pages.common.base_page import BasePage
 
 TOGGLES = ("outOfStockSale", "allowLossSale", "stockQty", "companyName", "profitMargin", "rackNo", "separateCashier")
 

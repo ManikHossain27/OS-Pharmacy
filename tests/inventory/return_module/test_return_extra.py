@@ -9,9 +9,9 @@ from datetime import datetime, timedelta
 import allure
 import pytest
 
-from pages.inventory_record_page import InventoryRecordPage
-from pages.inventory_return_page import InventoryReturnPage, InventoryReturnRecordPage
-from pages.supplier_list_page import SupplierListPage
+from pages.inventory.inventory_record_page import InventoryRecordPage
+from pages.inventory.inventory_return_page import InventoryReturnPage, InventoryReturnRecordPage
+from pages.customization.supplier_list_page import SupplierListPage
 from tests.inventory.return_module.helpers import TOL, batch_stock, checkout_and_complete, supplier_balance
 
 ROUND = pytest.approx

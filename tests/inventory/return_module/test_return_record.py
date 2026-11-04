@@ -8,7 +8,7 @@ import re
 import allure
 import pytest
 
-from pages.inventory_return_page import OPTION, InventoryReturnRecordPage
+from pages.inventory.inventory_return_page import OPTION, InventoryReturnRecordPage
 from tests.inventory.return_module.helpers import TOL, detail
 
 ROUND = pytest.approx

@@ -9,7 +9,7 @@ from __future__ import annotations
 import allure
 import pytest
 
-from pages.my_products_page import MyProductsPage
+from pages.products.my_products_page import MyProductsPage
 from utils import data_generator as dg
 
 pytestmark = [pytest.mark.customization]

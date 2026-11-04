@@ -14,8 +14,8 @@ import random
 import allure
 import pytest
 
-from utils.tpvat_calc import SYSTEM_VAT_RATE, TpVatLine, build, vat_for
-from utils.tpvat_scenarios import calc_matrix
+from utils.inventory.tpvat_calc import SYSTEM_VAT_RATE, TpVatLine, build, vat_for
+from utils.inventory.tpvat_scenarios import calc_matrix
 
 pytestmark = [pytest.mark.inventory, pytest.mark.calc]
 

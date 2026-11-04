@@ -12,7 +12,7 @@ from __future__ import annotations
 import allure
 import pytest
 
-from pages.inventory_record_page import InventoryRecordPage
+from pages.inventory.inventory_record_page import InventoryRecordPage
 from tests.inventory.edit_module.helpers import (
     apply_edit, edit_fields, edit_line, num, pay_and_update, record_row, reopen_edit)
 

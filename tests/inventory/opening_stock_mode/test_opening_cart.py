@@ -1,9 +1,9 @@
 """Opening Stock mode - Inventory Cart (spec sections 27-34).
 
-Every cart shape from utils.opening_scenarios.CART_SHAPES is entered through the create form (Retail Price/Box,
+Every cart shape from utils.inventory.opening_scenarios.CART_SHAPES is entered through the create form (Retail Price/Box,
 Opening Stock %, or a manual BTP+VAT/Box) and the cart is verified row by row against the oracle. The oracle line is
 built from the values the FORM held after entry and ALSO compared with the independent derivation
-``utils.opening_calc.btp_for``, so a wrong derivation cannot hide behind read-back values.
+``utils.inventory.opening_calc.btp_for``, so a wrong derivation cannot hide behind read-back values.
 Nothing here completes an inventory.
 """
 from __future__ import annotations
@@ -12,10 +12,10 @@ import allure
 import pytest
 
 from tests.inventory.shared_cart import CartContentsCases, SpecialLineCartCases
-from utils.inventory_assertions import Verifier, check_cart
-from utils.inventory_scenarios import LineSpec, Scenario
-from utils.opening_calc import DEFAULT_PCT, btp_for
-from utils.opening_scenarios import CART_SHAPES
+from utils.inventory.inventory_assertions import Verifier, check_cart
+from utils.inventory.inventory_scenarios import LineSpec, Scenario
+from utils.inventory.opening_calc import DEFAULT_PCT, btp_for
+from utils.inventory.opening_scenarios import CART_SHAPES
 
 pytestmark = [pytest.mark.inventory, pytest.mark.regression]
 

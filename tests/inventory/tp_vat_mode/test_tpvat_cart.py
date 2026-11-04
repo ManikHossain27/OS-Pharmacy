@@ -1,7 +1,7 @@
 """TP/VAT mode - Inventory Cart (spec sections 27-34).
 
-Every cart shape from utils.tpvat_scenarios.CART_SHAPES is entered through the create form and the cart is
-verified row by row against the oracle (utils.tpvat_calc). Nothing here completes an inventory.
+Every cart shape from utils.inventory.tpvat_scenarios.CART_SHAPES is entered through the create form and the cart is
+verified row by row against the oracle (utils.inventory.tpvat_calc). Nothing here completes an inventory.
 """
 from __future__ import annotations
 
@@ -9,8 +9,8 @@ import allure
 import pytest
 
 from tests.inventory.shared_cart import CartContentsCases, SpecialLineCartCases
-from utils.tpvat_assertions import Verifier, check_cart
-from utils.tpvat_scenarios import CART_SHAPES
+from utils.inventory.tpvat_assertions import Verifier, check_cart
+from utils.inventory.tpvat_scenarios import CART_SHAPES
 
 pytestmark = [pytest.mark.inventory, pytest.mark.regression]
 

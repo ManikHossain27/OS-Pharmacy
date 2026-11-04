@@ -1,4 +1,4 @@
-"""Prove utils.inventory_calc matches the workbook's 'Default Mode (2)' sheet.
+"""Prove utils.inventory.inventory_calc matches the workbook's 'Default Mode (2)' sheet.
 
 Fills a temp copy of the workbook with N random products (default 300) under a
 number of discount scenarios, recalculates it with pycel and compares every
@@ -18,7 +18,7 @@ import openpyxl
 from pycel import ExcelCompiler
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from utils.inventory_calc import Line, build  # noqa: E402
+from utils.inventory.inventory_calc import Line, build  # noqa: E402
 
 XLSX = Path(__file__).resolve().parent.parent / "Knowledge/Inventory Management/PMS_Innventory Calculation (Non Rounded).xlsx"
 SHEET = "Default Mode (2)"

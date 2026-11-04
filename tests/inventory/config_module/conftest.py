@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from pages.inventory_config_page import InventoryConfigPage
+from pages.inventory.inventory_config_page import InventoryConfigPage
 from tests.inventory.default_mode.conftest import (  # noqa: F401
     catalogue, context, default_inventory, flow, page, pharmacy, run_tag)
 from tests.inventory.edit_module.conftest import (  # noqa: F401

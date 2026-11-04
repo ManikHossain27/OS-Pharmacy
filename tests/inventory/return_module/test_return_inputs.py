@@ -4,7 +4,7 @@ from __future__ import annotations
 import allure
 import pytest
 
-from pages.inventory_return_page import InventoryReturnPage, InventoryReturnRecordPage
+from pages.inventory.inventory_return_page import InventoryReturnPage, InventoryReturnRecordPage
 from tests.inventory.return_module.helpers import batch_stock, checkout_and_complete
 
 TEXTS = {

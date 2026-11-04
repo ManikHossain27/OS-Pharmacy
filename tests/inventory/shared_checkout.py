@@ -15,7 +15,7 @@ from __future__ import annotations
 import allure
 import pytest
 
-from utils.inventory_scenarios import Scenario
+from utils.inventory.inventory_scenarios import Scenario
 
 
 class CheckoutBehaviourCases:

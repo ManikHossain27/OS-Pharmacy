@@ -6,8 +6,8 @@ import pytest
 from playwright.sync_api import expect
 
 from config import settings
-from pages.login_page import LoginPage
-from pages.pharmacy_selection_page import PharmacySelectionPage
+from pages.common.login_page import LoginPage
+from pages.common.pharmacy_selection_page import PharmacySelectionPage
 
 pytestmark = [pytest.mark.products, pytest.mark.smoke]
 

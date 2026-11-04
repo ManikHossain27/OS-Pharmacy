@@ -6,8 +6,8 @@ from __future__ import annotations
 import allure
 import pytest
 
-from pages.inventory_record_page import InventoryRecordPage
-from pages.inventory_return_page import InventoryReturnPage
+from pages.inventory.inventory_record_page import InventoryRecordPage
+from pages.inventory.inventory_return_page import InventoryReturnPage
 from tests.inventory.edit_module.helpers import edit_fields, pay_and_update, reopen_edit
 from tests.inventory.return_module.helpers import TOL, checkout_and_complete, supplier_balance
 

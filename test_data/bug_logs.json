@@ -1971,7 +1971,7 @@
     "Evidence": ".playwright-mcp/overpay-state.png; .playwright-mcp/sale3-details.png",
     "Related Test Case": "TC-SALE-CK-10, TC-SALE-CK-20, TC-SALE-IV-13",
     "Status": "Open",
-    "Remarks": "Financial integrity: cash taken from the customer is neither refunded nor attributed consistently. Same result when the overpay is settled through Edit Sale (#SALE_20261027_24: Profit & Sale on a walk-in shows status Advance)."
+    "Remarks": "Financial integrity: cash taken from the customer is neither refunded nor attributed consistently. Same result when the overpay is settled through Edit Sale (#SALE_20261027_24: Profit & Sale on a walk-in shows status Advance). 2026-11-04 matrix (test_checkout_matrix.py): after a line % or general Tk discount, a walk-in paying Tk 20 more than the Final Price is saved as ADVANCE; the sale response shows adjustedProfit 20 (product owner: the extra is profit, so the status should be Paid)."
   },
   {
     "Bug ID": "BUG-SALE-009",
@@ -1992,7 +1992,7 @@
     "Evidence": "Dashboard and Cash Closer (session 2026-10-27)",
     "Related Test Case": "TC-SALE-RT-12, TC-SALE-RT-13, TC-SALE-DB-05",
     "Status": "Open",
-    "Remarks": "The Return Checkout has no refund-method choice (cash / reduce due / advance) that the SRS describes; it may be the root cause."
+    "Remarks": "The Return Checkout has no refund-method choice (cash / reduce due / advance) that the SRS describes; it may be the root cause. 2026-11-03: reproduced at about 15:00 (test_sale_return_more.py RT-12/RT-13: Cash Closer 'Total expected' 3,325 -> 3,325 and 3,425 -> 3,425 after a Tk 50 refund). NOT reproduced in the eight later runs (2026-11-03 17:00-18:46 and 2026-11-04 10:xx-11:xx) (test_reconciliation.py partial return: Dashboard Total Treasury and Cash Closer both fell by 50, screen and API; RT-12/RT-13 with a re-read: the total fell by 50 on the first read). Either the defect was fixed on staging that afternoon or it is intermittent; re-verify before closing. 2026-11-04: RT-12 and RT-13 pass again with a read right after the refund (total expected 1,790 -> 1,740 and 1,740 -> 1,690 on the first read). Recommend marking Fixed - verified once confirmed."
   },
   {
     "Bug ID": "BUG-SALE-010",
@@ -2244,7 +2244,7 @@
     "Evidence": "Cashier queue and Sale Record observed 2026-10-27 15:36 (no screenshot kept)",
     "Related Test Case": "TC-SALE-SC-25, TC-SALE-CA-01, TC-SALE-CA-11",
     "Status": "Open",
-    "Remarks": "Config restored to all OFF / Retail afterwards (verified after reload)."
+    "Remarks": "Config restored to all OFF / Retail afterwards (verified after reload). 2026-11-04 (test_cashier_queue_and_postings.py): Dashboard Sales rose Tk 7,710 -> 7,810 while the sale only waited in the cashier queue; the Cash Closer stayed unchanged until approval."
   },
   {
     "Bug ID": "BUG-SALE-022",
@@ -2790,7 +2790,7 @@
     "Evidence": "Filter results and URL (session 2026-10-28)",
     "Related Test Case": "TC-SALE-SR-04",
     "Status": "Open",
-    "Remarks": "Earlier worker runs also returned no rows for Paid/Due; this is the first confirmation."
+    "Remarks": "Earlier worker runs also returned no rows for Paid/Due; this is the first confirmation. Reproduced 2026-11-02 (automated test_status_filter_due): range of the last 60 days, one Due sale in the first 50 rows and Total Due Tk 113, status=DUE lists 0 rows."
   },
   {
     "Bug ID": "BUG-SALE-049",
@@ -2979,7 +2979,7 @@
     "Evidence": "Request logs and toasts (sessions 2026-10-27/28)",
     "Related Test Case": "TC-SALE-CU-13, TC-SALE-RT-16",
     "Status": "Open",
-    "Remarks": "Automated in tests/sale/test_double_submit.py."
+    "Remarks": "Automated in tests/sale/test_double_submit.py. 2026-11-02 (tests/sale/test_sale_return_flows.py): a double click on Complete Sale Return on a 2-pc sale (return qty 1) sent two POST sales/return requests and BOTH returned 201, so two returns of 1 pc were created (a duplicate refund); severity should be raised to High for the return case. 2026-11-04: a double click on the cashier's Complete Sale sent two approval requests, both answered 200 (test_double_click_approve_posts_once)."
   },
   {
     "Bug ID": "BUG-SALE-058",
@@ -3043,5 +3043,47 @@
     "Related Test Case": "TC-SALE-CA-06",
     "Status": "Open",
     "Remarks": "Requirement answers 4 / 7 / 9 in docs/SALE_MANAGEMENT.md section 4."
+  },
+  {
+    "Bug ID": "BUG-SALE-061",
+    "Title": "No audit / security log is available for loss sales, cancellations, invoice edits or OTP redemptions",
+    "Module": "Sale",
+    "Feature": "Audit trail",
+    "Severity": "Medium",
+    "Priority": "Medium",
+    "Description": "The requirements (SRS 8, 'Audit Trails') call for security logs with staff id and timestamp for loss sales, bill cancellations, invoice edits and OTP-based loyalty redemptions. The app has no such screen: nothing under Settings, Accounting, Customizations, User Management or Billing, the guessed routes /audit-log, /activity-log, /logs and /security-log return 404, and User List shows only a 'Last Active' column. The log may exist only in the backend; if so it cannot be reviewed by the owner.",
+    "Preconditions": "Logged in as Owner; Manik Pharma selected.",
+    "Steps to Reproduce": "1. Cancel a sale, complete a loss sale or redeem points. 2. Look through the sidebar menus for a log or audit view.",
+    "Test Data": "",
+    "Expected Result": "A log view (or export) with one entry per action, showing the staff id and time.",
+    "Actual Result": "No log view anywhere in the UI.",
+    "Reproducibility": "Always",
+    "Environment": "Staging pms-sql-portal.ems24.co, pharmacy Manik Pharma (598)",
+    "Browser": "Chromium (Playwright MCP)",
+    "Evidence": "Observed 2026-11-01 (menu sweep and route probe)",
+    "Related Test Case": "TC-SALE-NF-12",
+    "Status": "Open",
+    "Remarks": "Confirm with the product owner whether the audit trail is meant to be visible in the UI."
+  },
+  {
+    "Bug ID": "BUG-SALE-062",
+    "Title": "Editing a sale to quantity 0 is accepted and turns the bill into Tk 0 (Paid)",
+    "Module": "Sale",
+    "Feature": "Sale edit",
+    "Severity": "High",
+    "Priority": "High",
+    "Description": "Edit Sale accepts quantity 0 on the only line. The sale is saved with a bill of Tk 0 and shown as Paid with \"Tk 100 less\", so a sale can be wiped out without a cancel and without the cancel audit.",
+    "Preconditions": "Logged in as Owner; a sale of 2 pcs of TEST PRODUCT at Tk 50 exists.",
+    "Steps to Reproduce": "1. Sale Record > row menu > Edit Sale. 2. Set the line quantity to 0. 3. Save.",
+    "Test Data": "TEST PRODUCT, qty 2 -> 0",
+    "Expected Result": "The edit is refused (quantity must be at least 1) and the bill stays Tk 100.",
+    "Actual Result": "Bill becomes Tk 0 (Tk 100 less), status Paid.",
+    "Reproducibility": "Always",
+    "Environment": "Staging pms-sql-portal.ems24.co, pharmacy Manik Pharma (598)",
+    "Browser": "Chromium (Playwright MCP)",
+    "Evidence": "Automated 2026-11-04: tests/sale/record/test_sale_edit_nf.py::test_edit_to_zero_quantity (SALE_20261104_25)",
+    "Related Test Case": "TC-SALE-SR-08",
+    "Status": "Open",
+    "Remarks": ""
   }
 ]

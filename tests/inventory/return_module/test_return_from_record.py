@@ -10,8 +10,8 @@ from __future__ import annotations
 import allure
 import pytest
 
-from pages.inventory_record_page import InventoryRecordPage
-from pages.inventory_return_page import InventoryReturnPage, InventoryReturnRecordPage
+from pages.inventory.inventory_record_page import InventoryRecordPage
+from pages.inventory.inventory_return_page import InventoryReturnPage, InventoryReturnRecordPage
 from tests.inventory.return_module.helpers import TOL, checkout_and_complete, expected_summary, supplier_balance
 
 ROUND = pytest.approx

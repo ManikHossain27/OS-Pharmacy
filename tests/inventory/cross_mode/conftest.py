@@ -8,12 +8,12 @@ from __future__ import annotations
 
 import pytest
 
-from pages.inventory_flow import InventoryFlow, OpeningStockFlow, TpVatFlow
-from pages.inventory_page import InventoryPage
+from pages.inventory.inventory_flow import InventoryFlow, OpeningStockFlow, TpVatFlow
+from pages.inventory.inventory_page import InventoryPage
 from tests.inventory.default_mode.conftest import catalogue, context, page, pharmacy, run_tag  # noqa: F401
-from utils.inventory_scenarios import CART_SHAPES as DEFAULT_SHAPES, Scenario
-from utils.opening_scenarios import CART_SHAPES as OPENING_SHAPES
-from utils.tpvat_scenarios import CART_SHAPES as TPVAT_SHAPES
+from utils.inventory.inventory_scenarios import CART_SHAPES as DEFAULT_SHAPES, Scenario
+from utils.inventory.opening_scenarios import CART_SHAPES as OPENING_SHAPES
+from utils.inventory.tpvat_scenarios import CART_SHAPES as TPVAT_SHAPES
 
 MODES = ("Default", "TP/VAT", "Opening Stock")
 SHAPES = {"Default": DEFAULT_SHAPES, "TP/VAT": TPVAT_SHAPES, "Opening Stock": OPENING_SHAPES}

@@ -31,41 +31,29 @@ python tools/build_excel_report.py
 ```
 OS Pharmacy/
 ├── .env / .env.example / .gitignore
-├── requirements.txt / pytest.ini / conftest.py
-├── config/            # settings + per-environment config
-│   ├── settings.py        # typed singleton, loads .env
-│   └── environments.py    # local / staging / prod base URLs + guards
-├── pages/             # Page Object Model
-│   ├── base_page.py       # resilient click, waits, evidence
-│   ├── login_page.py
-│   ├── pharmacy_selection_page.py
-│   ├── my_products_page.py
-│   ├── add_product_page.py
-│   ├── product_catalog_page.py
-│   ├── barcode_generator_page.py
-│   ├── customization_list_page.py   # shared CRUD base
-│   ├── company_page.py / generic_page.py / product_type_page.py
-├── components/        # reusable UI widgets
-│   ├── antd_select.py / data_table.py / pagination.py
-│   ├── side_drawer.py / toast.py / confirm_modal.py / search_field.py
-├── tests/
-│   ├── conftest.py        # page-object fixtures wired to Manik Pharma
-│   ├── products/
-│   │   ├── test_login_and_pharmacy.py
-│   │   ├── test_my_products.py
-│   │   ├── test_add_product.py
-│   │   ├── test_add_company_generic_from_drawer.py
-│   │   ├── test_product_catalog.py
-│   │   └── test_barcode_generator.py
-│   ├── customization/
-│   │   ├── test_company.py / test_generic.py / test_product_type.py
-│   └── test_cross_module_integration.py
-├── utils/             # data_generator, helpers, logger, constants
-├── test_data/         # products.json, validation_data.json, bug_logs.json
-├── tools/             # test_case_catalog.py, build_excel_report.py
-├── screenshots/ · logs/ · reports/allure-results/
-└── docs/QA_TASK_REPORT.md
+├── requirements.txt / pytest.ini / conftest.py   # root fixtures: browser, auth, pharmacy
+├── config/             # settings (typed, loads .env) + per-environment URLs and guards
+├── components/         # reusable Ant Design widgets (select, table, drawer, toast, ...)
+├── pages/              # Page Object Model - one class per screen, grouped by module
+│   ├── common/             # base_page, login_page, pharmacy_selection_page
+│   ├── products/           # my products, add product, catalog, barcode
+│   ├── customization/      # company, generic, product type, supplier
+│   ├── inventory/          # inventory cart/checkout/record/return/edit/config
+│   ├── sale/               # POS, checkout, sale record, sale return, cashier, customer, dashboard
+│   └── settings/           # sale config, loyalty config
+├── utils/              # data_generator, helpers, logger, constants, auth
+│   └── inventory/          # calculation oracles, scenarios and assertions
+├── tests/              # test layer only - no locators, no raw selectors
+│   ├── products/ customization/ settings/
+│   ├── inventory/          # default_mode, opening_stock_mode, tp_vat_mode, edit, return, record, config, cross_mode
+│   └── sale/               # conftest.py (fixtures), helpers.py, reconcile.py
+│       ├── pos/ checkout/ record/ returns/ customer/ cashier/ dashboard/ stock/
+├── test_data/          # json test data and the bug register
+├── tools/              # report builders, test-case catalogues, one-off environment setup scripts
+├── docs/               # per-module QA reports; docs/reference for background material
+└── Knowledge/          # product requirement documents
 ```
+Generated output (`reports/`, `logs/`, `screenshots/`, `allure-results/`, `__pycache__`) is git-ignored and created on demand.
 
 ---
 

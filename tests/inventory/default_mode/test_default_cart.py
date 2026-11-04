@@ -1,6 +1,6 @@
 """Default mode - Inventory Cart (spec sections 27-34).
 
-Every cart shape from utils.inventory_scenarios.CART_SHAPES is entered through
+Every cart shape from utils.inventory.inventory_scenarios.CART_SHAPES is entered through
 the create form and the cart is verified row by row against the oracle.
 Nothing here completes an inventory, so no stock/financial data is created.
 """
@@ -10,8 +10,8 @@ import allure
 import pytest
 
 from tests.inventory.shared_cart import CartContentsCases
-from utils.inventory_assertions import Verifier, check_cart
-from utils.inventory_scenarios import CART_SHAPES, LineSpec, Scenario
+from utils.inventory.inventory_assertions import Verifier, check_cart
+from utils.inventory.inventory_scenarios import CART_SHAPES, LineSpec, Scenario
 
 pytestmark = [pytest.mark.inventory, pytest.mark.regression]
 

@@ -5,13 +5,13 @@ from __future__ import annotations
 import allure
 import pytest
 
-from pages.inventory_page import InventoryPage
-from pages.inventory_record_page import InventoryRecordPage
+from pages.inventory.inventory_page import InventoryPage
+from pages.inventory.inventory_record_page import InventoryRecordPage
 from tests.inventory.config_module.conftest import DEFAULT_OPENING, DEFAULT_VAT, set_config
 from tests.inventory.edit_module.helpers import num, record_row
-from utils.inventory_calc import excel_round
-from utils.opening_calc import btp_for
-from utils.tpvat_calc import vat_for
+from utils.inventory.inventory_calc import excel_round
+from utils.inventory.opening_calc import btp_for
+from utils.inventory.tpvat_calc import vat_for
 
 ROUND = pytest.approx
 CREDIT = dict(paid_ratio=0.0, choice="Due & Buy")      # the pharmacy has no Cash balance

@@ -3,7 +3,7 @@
 Everything here exercises ONE screen: the create form (plus the cart row it produces). Nothing is completed, so no
 stock / financial data is created.
 
-Facts verified live 2026-10-12 (the oracle is utils.opening_calc):
+Facts verified live 2026-10-12 (the oracle is utils.inventory.opening_calc):
 * Opening Stock (%) defaults to 12 and goes back to 12 when another product is selected;
 * BTP+VAT/Box = ROUND(Retail Price/Box x (1 - % / 100), 2); the % is clamped to 0..100;
 * editing Retail Price/Box or the % re-derives BTP+VAT/Box; Total BTP + VAT = BTP+VAT/Box x Box Qty;
@@ -15,7 +15,7 @@ from __future__ import annotations
 import allure
 import pytest
 
-from utils.opening_calc import DEFAULT_PCT, btp_for
+from utils.inventory.opening_calc import DEFAULT_PCT, btp_for
 
 pytestmark = [pytest.mark.inventory, pytest.mark.ui]
 

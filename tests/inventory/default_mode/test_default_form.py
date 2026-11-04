@@ -10,8 +10,8 @@ from __future__ import annotations
 import allure
 import pytest
 
-from utils.inventory_assertions import Verifier, check_form_after_entry
-from utils.inventory_calc import Line
+from utils.inventory.inventory_assertions import Verifier, check_form_after_entry
+from utils.inventory.inventory_calc import Line
 
 pytestmark = [pytest.mark.inventory, pytest.mark.ui]
 

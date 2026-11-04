@@ -1,6 +1,6 @@
 """TP/VAT mode - END-TO-END: create form -> cart -> checkout -> Complete -> Inventory Record -> Inventory Details.
 
-Each journey verifies EVERY stage against the oracle (utils.tpvat_calc, validated against the sheet
+Each journey verifies EVERY stage against the oracle (utils.inventory.tpvat_calc, validated against the sheet
 'TP per vat mode (2)') and then proves that the record it just created is the one displayed in Inventory
 Details, line by line (matched by the unique batch numbers entered).
 
@@ -11,12 +11,12 @@ from __future__ import annotations
 import allure
 import pytest
 
-from pages.inventory_record_page import InventoryRecordPage
+from pages.inventory.inventory_record_page import InventoryRecordPage
 from tests.inventory.scenario_params import scenario_params
 from tests.inventory.shared_journey import assert_journey, buy_journey, journey
-from utils.inventory_scenarios import LineSpec, Scenario
-from utils.tpvat_assertions import Verifier, check_details_free
-from utils.tpvat_scenarios import CART_SHAPES, e2e_scenarios
+from utils.inventory.inventory_scenarios import LineSpec, Scenario
+from utils.inventory.tpvat_assertions import Verifier, check_details_free
+from utils.inventory.tpvat_scenarios import CART_SHAPES, e2e_scenarios
 
 pytestmark = [pytest.mark.inventory, pytest.mark.e2e]
 

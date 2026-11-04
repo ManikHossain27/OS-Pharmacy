@@ -6,7 +6,7 @@ and sections 10-13, 38-41 of `Knowledge/Inventory Management/Inventory Managemen
 ## 1. Workbook logic (`TP per vat mode (2)`)
 
 Recomputed with a formula engine on 60-400 random products across 11 scenarios (`tools/validate_tpvat_oracle.py`):
-**23,210 cell comparisons, 0 mismatches** against the Python oracle (`utils/tpvat_calc.py`).
+**23,210 cell comparisons, 0 mismatches** against the Python oracle (`utils/inventory/tpvat_calc.py`).
 
 | Rule | Cells | Verdict |
 |---|---|---|
@@ -38,8 +38,8 @@ Recomputed with a formula engine on 60-400 random products across 11 scenarios (
 | `test_tpvat_checkout.py` | checkout | 71 | 10 shapes x 4 discounts vs oracle (no data created), TP basis label, % / flat on TP, VAT untouched, Special split, paid / due / advance |
 | `test_tpvat_e2e_record_details.py` | e2e | 51 | 40 full journeys -> Inventory Details line by line, Details structure, free VAT, Special, Due & Buy / Less & Buy / Advance & Buy with supplier balance, record list |
 
-Design: same page objects (`pages/`), flow facade (`TpVatFlow`), oracle (`utils/tpvat_calc.py`), assertions
-(`utils/tpvat_assertions.py`) and scenarios (`utils/tpvat_scenarios.py`); no selectors in tests.
+Design: same page objects (`pages/`), flow facade (`TpVatFlow`), oracle (`utils/inventory/tpvat_calc.py`), assertions
+(`utils/inventory/tpvat_assertions.py`) and scenarios (`utils/inventory/tpvat_scenarios.py`); no selectors in tests.
 Run: `pytest tests/inventory/tp_vat_mode -m calc` (offline) or `-m "not calc"` (needs the portal).
 
 ## 3. TP/VAT screens (verified live 2026-10-11)

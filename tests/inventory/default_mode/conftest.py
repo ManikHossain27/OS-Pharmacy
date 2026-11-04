@@ -12,8 +12,8 @@ from config import settings
 from conftest import ensure_pharmacy
 from utils import auth
 
-from pages.inventory_flow import InventoryFlow
-from pages.inventory_page import InventoryPage
+from pages.inventory.inventory_flow import InventoryFlow
+from pages.inventory.inventory_page import InventoryPage
 
 
 @pytest.fixture(scope="session")

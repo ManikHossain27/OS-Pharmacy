@@ -10,7 +10,7 @@ import re
 import allure
 import pytest
 
-from pages.inventory_record_page import InventoryRecordPage
+from pages.inventory.inventory_record_page import InventoryRecordPage
 
 pytestmark = [pytest.mark.inventory]
 

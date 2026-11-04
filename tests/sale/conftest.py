@@ -15,12 +15,12 @@ import os
 
 import pytest
 
-from pages.cashier_page import CashierPage
-from pages.customer_page import CustomerPage
-from pages.sale_checkout_page import SaleCheckoutPage
-from pages.sale_page import SalePage
-from pages.sale_record_page import SaleRecordPage
-from pages.sale_return_page import SaleReturnPage
+from pages.sale.cashier_page import CashierPage
+from pages.sale.customer_page import CustomerPage
+from pages.sale.sale_checkout_page import SaleCheckoutPage
+from pages.sale.sale_page import SalePage
+from pages.sale.sale_record_page import SaleRecordPage
+from pages.sale.sale_return_page import SaleReturnPage
 from tests.inventory.default_mode.conftest import (  # noqa: F401
     context, page, pharmacy, run_tag)
 from tests.settings.conftest import default_config, loyalty_config, sale_config  # noqa: F401

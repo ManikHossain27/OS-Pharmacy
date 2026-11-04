@@ -18,7 +18,7 @@ shared data is never touched.
 | Save | **Update Inventory** > `PUT /api/1.0.0/secured/inventories/update/<id>/<pharmacy>` |
 | History | Row kebab > **Inventory Edit History** (Total Changes, date, `Edit by <user>`) |
 
-Page objects: `pages/inventory_edit_page.py` (`InventoryEditPage`), `InventoryRecordPage.open_row_menu / choose_row_action
+Page objects: `pages/inventory/inventory_edit_page.py` (`InventoryEditPage`), `InventoryRecordPage.open_row_menu / choose_row_action
 / open_details_for`. Helpers: `tests/inventory/edit_module/helpers.py`.
 
 ## Coverage

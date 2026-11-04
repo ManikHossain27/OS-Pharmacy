@@ -4,7 +4,7 @@
 
 Recomputed with a formula engine on 60 and 400 random products across 9 discount scenarios
 (`tools/validate_inventory_oracle.py`): **39,645 cell comparisons, 0 mismatches** against the
-Python oracle (`utils/inventory_calc.py`). The core maths is correct:
+Python oracle (`utils/inventory/inventory_calc.py`). The core maths is correct:
 
 | Rule | Cells | Verdict |
 |---|---|---|
@@ -33,7 +33,7 @@ Edge cases in the **sheet itself** (locked by `TestWorkbookEdgeCases`, each has 
 | `test_default_e2e_record_details.py` | e2e | 40 full journeys (create -> cart -> checkout -> complete -> Inventory Details, line matched by unique batch), payment variants, success modal, stock increase, preload, Borrow, double-click, flat-discount failure |
 
 Design: Page Objects (`pages/`) + components (`components/`) + business-flow facade
-(`pages/inventory_flow.py`) + oracle/assertion libraries (`utils/`); no selectors in tests.
+(`pages/inventory/inventory_flow.py`) + oracle/assertion libraries (`utils/`); no selectors in tests.
 Run: `pytest tests/inventory/default_mode -m calc` (fast, offline) or `-m "not calc"` (needs the portal).
 
 ## 3. Status of this run
@@ -65,7 +65,7 @@ Run: `pytest tests/inventory/default_mode -m calc` (fast, offline) or `-m "not c
 
 ### Workbook update 2026-10-08 (user edited `Default Mode (2)`)
 
-Mirrored in `utils/inventory_calc.py` and re-validated cell by cell (`tools/validate_inventory_oracle.py`, 7,870 comparisons, 0 mismatches):
+Mirrored in `utils/inventory/inventory_calc.py` and re-validated cell by cell (`tools/validate_inventory_oracle.py`, 7,870 comparisons, 0 mismatches):
 
 | Cell | Change |
 |---|---|

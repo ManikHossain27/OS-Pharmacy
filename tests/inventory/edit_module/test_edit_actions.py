@@ -10,9 +10,9 @@ import re
 import allure
 import pytest
 
-from pages.inventory_edit_page import InventoryEditPage
-from pages.inventory_record_page import InventoryRecordPage
-from pages.inventory_return_page import InventoryReturnPage
+from pages.inventory.inventory_edit_page import InventoryEditPage
+from pages.inventory.inventory_record_page import InventoryRecordPage
+from pages.inventory.inventory_return_page import InventoryReturnPage
 from tests.inventory.edit_module.conftest import MODE_NAMES
 from tests.inventory.edit_module.helpers import (
     apply_edit, edit_fields, edit_line, history_changes, num, pay_and_update, record_row, reopen_edit)

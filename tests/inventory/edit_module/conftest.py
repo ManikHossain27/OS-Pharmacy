@@ -10,17 +10,17 @@ from typing import Callable
 
 import pytest
 
-from pages.inventory_edit_page import InventoryEditPage
-from pages.inventory_flow import InventoryFlow, Journey, OpeningStockFlow, TpVatFlow
-from pages.inventory_record_page import InventoryRecordPage
+from pages.inventory.inventory_edit_page import InventoryEditPage
+from pages.inventory.inventory_flow import InventoryFlow, Journey, OpeningStockFlow, TpVatFlow
+from pages.inventory.inventory_record_page import InventoryRecordPage
 from tests.inventory.default_mode.conftest import (  # noqa: F401
     catalogue, context, default_inventory, flow, page, pharmacy, run_tag)
 from tests.inventory.opening_stock_mode.conftest import opening_inventory  # noqa: F401
 from tests.inventory.tp_vat_mode.conftest import tpvat_inventory  # noqa: F401
-from utils.inventory_calc import excel_round
-from pages.supplier_list_page import SupplierListPage
-from utils import opening_scenarios, tpvat_scenarios
-from utils.inventory_scenarios import CART_SHAPES, Scenario
+from utils.inventory.inventory_calc import excel_round
+from pages.customization.supplier_list_page import SupplierListPage
+from utils.inventory import opening_scenarios, tpvat_scenarios
+from utils.inventory.inventory_scenarios import CART_SHAPES, Scenario
 
 PAYMENT_METHOD = "CASH"
 MODE_NAMES = ("Default", "TP/VAT", "Opening Stock")

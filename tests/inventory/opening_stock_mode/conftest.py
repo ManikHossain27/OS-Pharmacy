@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import pytest
 
-from pages.inventory_flow import OpeningStockFlow
-from pages.inventory_page import InventoryPage
+from pages.inventory.inventory_flow import OpeningStockFlow
+from pages.inventory.inventory_page import InventoryPage
 from tests.inventory.default_mode.conftest import catalogue, context, page, pharmacy, run_tag  # noqa: F401
 
 

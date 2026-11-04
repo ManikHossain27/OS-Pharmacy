@@ -10,11 +10,11 @@ import os
 import allure
 import pytest
 
-from pages.inventory_record_page import InventoryRecordPage
-from pages.inventory_return_page import InventoryReturnPage, InventoryReturnRecordPage
-from pages.sale_page import SalePage
+from pages.inventory.inventory_record_page import InventoryRecordPage
+from pages.inventory.inventory_return_page import InventoryReturnPage, InventoryReturnRecordPage
+from pages.sale.sale_page import SalePage
 from tests.inventory.return_module.helpers import TOL, batch_stock, checkout_and_complete, supplier_balance
-from utils.inventory_scenarios import CART_SHAPES, LineSpec
+from utils.inventory.inventory_scenarios import CART_SHAPES, LineSpec
 
 ROUND = pytest.approx
 SEARCH_TERMS = ("A CAL VET", "A GROW", "A SOL", "ACI", "ACCU", "ABA", "ACE", "ACT", "AD", "AE")

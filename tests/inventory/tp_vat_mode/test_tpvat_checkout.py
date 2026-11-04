@@ -10,9 +10,9 @@ import pytest
 
 from tests.inventory.scenario_params import scenario_params
 from tests.inventory.shared_checkout import CheckoutBehaviourCases
-from utils.tpvat_assertions import Verifier, check_checkout_rows, check_checkout_summary
-from utils.tpvat_calc import build
-from utils.tpvat_scenarios import CART_SHAPES, e2e_scenarios
+from utils.inventory.tpvat_assertions import Verifier, check_checkout_rows, check_checkout_summary
+from utils.inventory.tpvat_calc import build
+from utils.inventory.tpvat_scenarios import CART_SHAPES, e2e_scenarios
 
 pytestmark = [pytest.mark.inventory, pytest.mark.regression]
 

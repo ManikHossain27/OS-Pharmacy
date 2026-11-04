@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import allure
 
-from utils.inventory_scenarios import LineSpec, Scenario
+from utils.inventory.inventory_scenarios import LineSpec, Scenario
 
 
 class CartContentsCases:

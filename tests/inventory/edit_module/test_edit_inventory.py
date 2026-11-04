@@ -10,7 +10,7 @@ from __future__ import annotations
 import allure
 import pytest
 
-from pages.inventory_edit_page import EDIT_CHECKOUT_URL, EDIT_URL, InventoryEditPage
+from pages.inventory.inventory_edit_page import EDIT_CHECKOUT_URL, EDIT_URL, InventoryEditPage
 from tests.inventory.edit_module.helpers import bill, edit_line, final_price, num, record_row, update
 
 MENU = ["View Details", "Edit Inventory", "Inventory Edit History", "Pay Due", "Return Inventory", "Cancel Inventory"]

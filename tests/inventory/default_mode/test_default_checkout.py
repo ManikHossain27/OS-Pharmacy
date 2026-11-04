@@ -10,9 +10,9 @@ import pytest
 
 from tests.inventory.scenario_params import scenario_params
 from tests.inventory.shared_checkout import CheckoutBehaviourCases
-from utils.inventory_calc import build
-from utils.inventory_assertions import Verifier, check_checkout_rows, check_checkout_summary
-from utils.inventory_scenarios import CART_SHAPES, Scenario, e2e_scenarios
+from utils.inventory.inventory_calc import build
+from utils.inventory.inventory_assertions import Verifier, check_checkout_rows, check_checkout_summary
+from utils.inventory.inventory_scenarios import CART_SHAPES, Scenario, e2e_scenarios
 
 pytestmark = [pytest.mark.inventory, pytest.mark.regression]
 

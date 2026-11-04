@@ -10,11 +10,11 @@ from __future__ import annotations
 
 import allure
 
-from pages.inventory_record_page import InventoryRecordPage
-from utils import inventory_assertions, tpvat_assertions
-from utils.inventory_assertions import Verifier
-from utils.inventory_calc import excel_round
-from utils.inventory_scenarios import Scenario
+from pages.inventory.inventory_record_page import InventoryRecordPage
+from utils.inventory import inventory_assertions, tpvat_assertions
+from utils.inventory.inventory_assertions import Verifier
+from utils.inventory.inventory_calc import excel_round
+from utils.inventory.inventory_scenarios import Scenario
 
 
 def _checks(flow):

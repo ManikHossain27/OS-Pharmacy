@@ -1,4 +1,4 @@
-"""Prove utils.opening_calc matches the workbook's 'Opening Stock' sheet.
+"""Prove utils.inventory.opening_calc matches the workbook's 'Opening Stock' sheet.
 
 Fills a temp copy of the workbook with N random products under several discount scenarios, recalculates it with
 pycel and compares every computed column with the oracle (BTP+VAT derived from retail and the Opening Stock %).
@@ -21,7 +21,7 @@ import openpyxl
 from pycel import ExcelCompiler
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from utils.opening_calc import build, opening_line, sheet_due_advance  # noqa: E402
+from utils.inventory.opening_calc import build, opening_line, sheet_due_advance  # noqa: E402
 
 XLSX = Path(__file__).resolve().parent.parent / "Knowledge/Inventory Management/PMS_Innventory Calculation (Non Rounded).xlsx"
 SHEET = "Opening Stock"

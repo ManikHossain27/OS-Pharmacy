@@ -16,10 +16,10 @@ import allure
 import openpyxl
 import pytest
 
-from utils.inventory_calc import Line, build as build_default
-from utils.opening_calc import (DEFAULT_PCT, btp_exact, btp_for, build, clamp_pct, excel_round, opening_line,
+from utils.inventory.inventory_calc import Line, build as build_default
+from utils.inventory.opening_calc import (DEFAULT_PCT, btp_exact, btp_for, build, clamp_pct, excel_round, opening_line,
                                 pct_for, sheet_due_advance)
-from utils.opening_scenarios import calc_matrix
+from utils.inventory.opening_scenarios import calc_matrix
 
 pytestmark = [pytest.mark.inventory, pytest.mark.calc]
 

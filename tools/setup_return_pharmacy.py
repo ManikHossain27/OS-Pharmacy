@@ -13,8 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 from config import settings  # noqa: E402
-from pages.pharmacy_selection_page import PharmacySelectionPage  # noqa: E402
-from pages.product_catalog_page import ProductCatalogPage  # noqa: E402
+from pages.common.pharmacy_selection_page import PharmacySelectionPage  # noqa: E402
+from pages.products.product_catalog_page import ProductCatalogPage  # noqa: E402
 from utils import auth  # noqa: E402
 
 PRODUCTS = [("100", "100%"), ("3 BION", "3 BION"), ("3BIOTIC 100GM", "3BIOTIC 100GM")]

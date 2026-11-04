@@ -9,7 +9,7 @@ from datetime import date
 
 import pytest
 
-from pages.inventory_record_page import InventoryRecordPage
+from pages.inventory.inventory_record_page import InventoryRecordPage
 from tests.inventory.default_mode.conftest import catalogue, context, page, pharmacy, run_tag  # noqa: F401
 
 

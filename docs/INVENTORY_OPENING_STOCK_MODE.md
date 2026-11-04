@@ -6,7 +6,7 @@ Source of truth: sheet **`Opening Stock`** of `Knowledge/Inventory Management/PM
 ## 1. Workbook logic
 
 Recomputed with a formula engine on 60 random products across 10 scenarios (`tools/validate_opening_oracle.py 60 7`):
-**8,470 cell comparisons, 0 mismatches** against the Python oracle (`utils/opening_calc.py`), using the workbook as it is.
+**8,470 cell comparisons, 0 mismatches** against the Python oracle (`utils/inventory/opening_calc.py`), using the workbook as it is.
 
 | Rule | Verdict |
 |---|---|

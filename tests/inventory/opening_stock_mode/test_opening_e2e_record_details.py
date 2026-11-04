@@ -13,13 +13,13 @@ from __future__ import annotations
 import allure
 import pytest
 
-from pages.inventory_record_page import InventoryRecordPage
+from pages.inventory.inventory_record_page import InventoryRecordPage
 from tests.inventory.shared_journey import assert_journey, buy_journey, check_payment_dialog, journey
 from tests.inventory.scenario_params import scenario_params
-from utils.inventory_assertions import Verifier, check_details_free
-from utils.inventory_scenarios import LineSpec, Scenario
+from utils.inventory.inventory_assertions import Verifier, check_details_free
+from utils.inventory.inventory_scenarios import LineSpec, Scenario
 from utils.helpers import money
-from utils.opening_scenarios import CART_SHAPES, e2e_scenarios
+from utils.inventory.opening_scenarios import CART_SHAPES, e2e_scenarios
 
 pytestmark = [pytest.mark.inventory, pytest.mark.e2e]
 

@@ -25,7 +25,7 @@ from playwright.sync_api import (
 )
 
 from config import settings
-from pages.pharmacy_selection_page import PharmacySelectionPage
+from pages.common.pharmacy_selection_page import PharmacySelectionPage
 from utils import auth
 from utils.helpers import attach_page_context, read_json, screenshot
 from utils.logger import get_logger

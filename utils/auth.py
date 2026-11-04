@@ -18,7 +18,7 @@ from pathlib import Path
 from playwright.sync_api import Browser, BrowserContext, Page, sync_playwright
 
 from config import settings
-from pages.login_page import LoginPage
+from pages.common.login_page import LoginPage
 
 log = logging.getLogger("auth")
 

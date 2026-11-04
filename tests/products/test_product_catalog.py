@@ -8,7 +8,7 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
-from pages.my_products_page import MyProductsPage
+from pages.products.my_products_page import MyProductsPage
 
 pytestmark = [pytest.mark.products]
 

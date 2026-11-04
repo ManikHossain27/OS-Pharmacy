@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import allure
 
-from pages.base_page import BasePage
+from pages.common.base_page import BasePage
 
 FIELDS = ("earning", "redemption", "min_redeem", "max_redeem")
 

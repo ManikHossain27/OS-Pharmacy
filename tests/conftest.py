@@ -7,15 +7,15 @@ from typing import Iterator
 
 import pytest
 
-from pages.add_product_page import AddProductPage
-from pages.barcode_generator_page import BarcodeGeneratorPage
-from pages.company_page import CompanyPage
-from pages.generic_page import GenericPage
-from pages.inventory_page import InventoryPage
-from pages.inventory_record_page import InventoryRecordPage
-from pages.my_products_page import MyProductsPage
-from pages.product_catalog_page import ProductCatalogPage
-from pages.product_type_page import ProductTypePage
+from pages.products.add_product_page import AddProductPage
+from pages.products.barcode_generator_page import BarcodeGeneratorPage
+from pages.customization.company_page import CompanyPage
+from pages.customization.generic_page import GenericPage
+from pages.inventory.inventory_page import InventoryPage
+from pages.inventory.inventory_record_page import InventoryRecordPage
+from pages.products.my_products_page import MyProductsPage
+from pages.products.product_catalog_page import ProductCatalogPage
+from pages.customization.product_type_page import ProductTypePage
 from utils.logger import get_logger
 
 log = get_logger("tests.conftest")

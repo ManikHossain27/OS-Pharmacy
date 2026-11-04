@@ -16,8 +16,8 @@ import random
 import allure
 import pytest
 
-from utils.inventory_calc import Line, build
-from utils.inventory_scenarios import calc_matrix
+from utils.inventory.inventory_calc import Line, build
+from utils.inventory.inventory_scenarios import calc_matrix
 
 pytestmark = [pytest.mark.inventory, pytest.mark.calc]
 
@@ -137,7 +137,7 @@ class TestWorkbookAnchors:
 @allure.epic("Inventory")
 @allure.feature("Default mode - calculation model")
 class TestCombinationMatrix:
-    """Every invariant over the whole matrix (utils.inventory_scenarios.calc_matrix)."""
+    """Every invariant over the whole matrix (utils.inventory.inventory_scenarios.calc_matrix)."""
 
     @pytest.fixture(scope="class")
     def solved(self):
