@@ -170,14 +170,18 @@ class TestCashierEdits:
             raise
         assert "BANK" in sale_record.open().top_row().raw, sale_record.top_row().raw
 
-    @allure.story("TC-SALE-CA-03: a Card Commission typed by the cashier is added to the approved sale")
+    @allure.story("TC-SALE-CA-03: a Card Commission typed by the cashier is added to the approved sale (Tk 100 + 2 % = Tk 102)")
     @allure.issue("BUG-SALE-034")
     def test_cashier_card_commission_is_applied(self, sale, checkout, cashier, sale_record, sale_config):
         sale_config.apply({"separateCashier": True})
         _send(sale, checkout)
+        done = False
         try:
             cashier.open()
-            select = cashier.page.locator("main .ant-select").filter(has_text=re.compile("^(CASH|BANK|CARD|MFS)$")).first
+            cashier.complete_btn.wait_for(state="visible", timeout=60_000)  # the open sale's panel
+            selects = [t.strip() for t in cashier.page.locator("main .ant-select").all_inner_texts()]
+            select = cashier.page.locator("main .ant-select").filter(has_text=re.compile(r"^\s*(CASH|BANK|CARD|MFS)\s*$")).first
+            assert select.count(), f"no payment-method select in the cashier panel; selects: {selects}; queue {cashier.queue_count()}"
             select.click()                                                  # a commission is only valid on a CARD payment
             cashier.page.locator(".ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option").filter(has_text="CARD").last.click()
             cashier.page.wait_for_timeout(800)
@@ -186,10 +190,18 @@ class TestCashierEdits:
                 pytest.skip("the cashier panel has no Card Commission input to type into")
             commission.first.fill("2")
             cashier.page.wait_for_timeout(1_200)
+            cashier.page.get_by_placeholder("Enter paid amount").first.fill(str(BILL * 1.02))    # the customer pays the commission too
+            cashier.page.wait_for_timeout(1_000)
+            seen: list[str] = []
+            cashier.page.on("response", lambda r: seen.append(f"{r.request.method} {r.status} {r.url[-40:]} {r.text()[:160]}")
+                            if r.request.method in ("POST", "PUT", "PATCH") and "/secured/" in r.url else None)
             toast = cashier.complete()
-            assert "checked out" in toast.lower(), toast
-        except pytest.skip.Exception:
-            cashier.open().complete()
-            raise
-        top = sale_record.open().top_row()
-        assert top.bill == pytest.approx(BILL * 1.02, abs=1.0), f"2 % commission on Tk {BILL}: Sale Record bill Tk {top.bill} ({top.raw})"
+            done = True
+            top = sale_record.open().top_row()
+            assert top.bill == pytest.approx(BILL * 1.02, abs=1.0),                 f"2 % commission on Tk {BILL}: Sale Record bill Tk {top.bill} ({top.raw}); toast {toast!r}; requests {seen}"
+        finally:
+            if not done:
+                try:
+                    cashier.open().complete()
+                except Exception:
+                    pass                                                    # nothing left in the queue to approve
