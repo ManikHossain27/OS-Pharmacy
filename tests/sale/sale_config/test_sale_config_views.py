@@ -2,6 +2,8 @@
 """
 from __future__ import annotations
 
+import re
+
 import allure
 import pytest
 
@@ -35,6 +37,25 @@ class TestConfigViews:
         default_config.apply({"stockQty": True})
         options = sale.open().product_options(term(PRODUCT))
         assert options and "pcs" in options[0], options[:1]
+
+    @allure.story("TC-SALE-SC-28: with Profit Margin OFF the Cashier panel shows no profit for a queued sale")
+    @allure.issue("BUG-SALE-043")
+    def test_profit_hidden_in_cashier_panel(self, sale, checkout, cashier, default_config):
+        default_config.apply({"separateCashier": True})              # Profit Margin stays OFF
+        sale.open()
+        sale.add_line(term(PRODUCT), 1, price=50, named=PRODUCT)
+        sale.go_to_checkout()
+        checkout.set_paid(50)
+        status, body = checkout.complete_once()
+        assert status is not None and status < 300, f"the sale was not sent to the Cashier: {status} {body[:200]}"
+        cashier.open()
+        try:
+            text = " ".join(cashier.page.locator("main").inner_text().split())
+            assert "profit" not in text.lower(), (
+                "profit is shown in the Cashier panel although Profit Margin is OFF: "
+                + "; ".join(text[max(0, m.start() - 30):m.end() + 20] for m in re.finditer("profit", text, re.I)))
+        finally:
+            cashier.complete()                                          # approve it so the queue stays empty for the other tests
 
     @allure.story("TC-SALE-SC-28: with Profit Margin OFF the Sale Record shows no profit column or tile")
     @allure.issue("BUG-SALE-043")

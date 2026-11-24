@@ -8,19 +8,27 @@ Sales completed here are real: a 1-2 piece walk-in sale.
 from __future__ import annotations
 
 import json
+import os
 import re
 
 import allure
 import pytest
 
-from tests.sale.conftest import PRODUCT
-from tests.sale.helpers import term
+from tests.sale.conftest import BELOW_COST_PRICE, PRODUCT
+from tests.sale.helpers import my_products_row, term
 
 pytestmark = [pytest.mark.sale, pytest.mark.regression]
 
-ZERO_STOCK_TERM = "napa 500"            # NAPA 500 MG SUPPOSITORY: stock 0 (or below after the Out of Stock Sale test)
-ZERO_STOCK_NAMED = "SUPPOSITORY"
-BELOW_COST_PRICE = 4.5                  # TEST PRODUCT's batch cost is about Tk 7
+# a product the pharmacy holds with no stock: NAPA 500 MG TABLET in Manik Pharma B-1 / B-2 (imported by tools/setup_sale_pharmacy.py,
+# never bought; below zero after the Out of Stock Sale test). Manik Pharma used NAPA 500 MG SUPPOSITORY (QA_ZERO_STOCK_NAMED=SUPPOSITORY).
+ZERO_STOCK_TERM = os.getenv("QA_ZERO_STOCK_TERM", "napa 500")
+ZERO_STOCK_NAMED = os.getenv("QA_ZERO_STOCK_NAMED", "TABLET")
+
+
+def _need_zero_stock_product(page) -> None:
+    """'Not offered' only proves something when the product exists: skip when My Products does not list it."""
+    if not my_products_row(page, ZERO_STOCK_TERM, ZERO_STOCK_NAMED):
+        pytest.skip(f"no {ZERO_STOCK_TERM!r} {ZERO_STOCK_NAMED} in My Products - set QA_ZERO_STOCK_TERM / QA_ZERO_STOCK_NAMED")
 
 
 def _option(sale, search: str, named: str) -> str:
@@ -57,20 +65,22 @@ class TestSaleConfigEffects:
     @allure.story("TC-SALE-SC-10: Out of Stock Sale OFF keeps a product with no stock out of the search")
     @allure.issue("BUG-SALE-001")
     def test_oos_off_hides_zero_stock_product(self, sale, default_config):
-        hit = _option(sale, ZERO_STOCK_TERM, ZERO_STOCK_NAMED)
+        _need_zero_stock_product(sale.page)
+        hit = _option(sale.open(), ZERO_STOCK_TERM, ZERO_STOCK_NAMED)
         assert not hit, f"a product without stock is offered while Out of Stock Sale is OFF: {hit!r}"
 
     @allure.story("TC-SALE-SC-11: Out of Stock Sale OFF does not let a product without stock into the cart")
     @allure.issue("BUG-SALE-001")
     def test_oos_off_blocks_adding(self, sale, default_config):
-        if not _option(sale, ZERO_STOCK_TERM, ZERO_STOCK_NAMED):
+        _need_zero_stock_product(sale.page)
+        if not _option(sale.open(), ZERO_STOCK_TERM, ZERO_STOCK_NAMED):
             return                                          # not offered at all: nothing can be added
         sale.add_line(ZERO_STOCK_TERM, 5, price=50, named=ZERO_STOCK_NAMED)
         assert sale.cart_count() == 0, "5 pcs of a product with no stock were added to the cart"
 
     @allure.story("TC-SALE-SC-12: Out of Stock Sale ON lets the sale complete and the stock goes below zero")
     def test_oos_on_allows_sale_and_goes_negative(self, sale, checkout, default_config):
-        default_config.apply({"outOfStockSale": True})
+        default_config.apply({"outOfStockSale": True, "stockQty": True})     # the dropdown shows stock only with Stock Qty ON
         before = _pieces(_option(sale.open(), ZERO_STOCK_TERM, ZERO_STOCK_NAMED))
         sale.add_line(ZERO_STOCK_TERM, 2, price=50, named=ZERO_STOCK_NAMED)
         sale.go_to_checkout()
@@ -83,6 +93,8 @@ class TestSaleConfigEffects:
     @allure.story("TC-SALE-SC-13: Allow Loss Sale OFF blocks a price below the batch cost")
     def test_loss_sale_off_blocks(self, sale, checkout, default_config):
         sale.add_line(term(PRODUCT), 1, price=BELOW_COST_PRICE, named=PRODUCT)
+        if sale.checkout_blocked():                               # blocked in the cart: Go to Sale Checkout stays disabled
+            return
         sale.go_to_checkout()
         status, raw = checkout.complete_once()
         assert status == 400 and "below cost" in raw.lower(), f"{status} {raw[:200]}"
@@ -152,7 +164,7 @@ class TestSaleConfigEffects:
         sale.add_line("test product", 1, price=50, named=PRODUCT)
         sale.go_to_checkout()
         checkout.page.wait_for_timeout(2_500)
-        m = re.search(r"Approximate Profit\s*Tk\s*(-?[\d,]+(?:\.\d+)?)", _flat(checkout.page.locator("main").inner_text()))
+        m = re.search(r"Approximate Profit(?:/Loss)?\s*Tk\s*(-?[\d,]+(?:\.\d+)?)", _flat(checkout.page.locator("main").inner_text()))
         assert m, "no Approximate Profit at checkout while Profit Margin is ON"
         assert 0 < float(m.group(1).replace(",", "")) < 50
 

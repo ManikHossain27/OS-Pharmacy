@@ -34,9 +34,10 @@ class MyProductsPage(BasePage):
     def is_loaded(self) -> bool:
         return self.heading.is_visible() and self.add_product_btn.is_visible()
 
-    def wait_loaded(self) -> "MyProductsPage":
-        expect(self.heading).to_be_visible()
-        expect(self.add_product_btn).to_be_visible()
+    def wait_loaded(self, timeout: int = 120_000) -> "MyProductsPage":
+        """The staging dev build can need a minute for a cold page: wait for the heading and the Add button, not the 5 s default of ``expect``."""
+        expect(self.heading).to_be_visible(timeout=timeout)
+        expect(self.add_product_btn).to_be_visible(timeout=timeout)
         return self
 
     # ------------------------------------------------------------------ summary

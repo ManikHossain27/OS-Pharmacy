@@ -29,10 +29,10 @@ def _expected_total(page) -> float:
     page.goto("/accounts/cash-closer")
     page.get_by_text("Total expected").first.wait_for(timeout=120_000)
     page.wait_for_timeout(4_000)
-    m = re.search(r"Total expected\s*(-?)\s*Tk\s*([\d,]+(?:\.\d+)?)", page.locator("main").inner_text())
+    m = re.search(r"Total expected\s*(-?)\s*Tk\s*(-?)\s*([\d,]+(?:\.\d+)?)", page.locator("main").inner_text())     # shown as 'Tk -16,147'
     assert m, "Total expected not found on the Cash Closer page"
-    value = float(m.group(2).replace(",", ""))
-    return -value if m.group(1) else value
+    value = float(m.group(3).replace(",", ""))
+    return -value if (m.group(1) or m.group(2)) else value
 
 
 def _expected_after(page, before: float, change: float, waits: int = 6) -> float:
@@ -85,7 +85,6 @@ class TestSaleReturnMore:
         assert before is not None and after is not None and after < before, f"Total Profit {before} -> {after} after a return"
 
     @allure.story("TC-SALE-RT-13: a walk-in refund lowers today's expected Cash Closer total by the refund")
-    @allure.issue("BUG-SALE-009")
     def test_walk_in_refund_in_cash_closer(self, sale, checkout, sale_record, sale_return, default_config):
         sell(sale, checkout, qty=2)                                    # Tk 100
         before = _expected_total(sale.page)
@@ -94,7 +93,6 @@ class TestSaleReturnMore:
         assert after == pytest.approx(before - 50), f"Cash Closer total expected {before} -> {after} after a Tk 50 refund"
 
     @allure.story("TC-SALE-RT-12: a registered customer's cash refund lowers today's expected Cash Closer total")
-    @allure.issue("BUG-SALE-009")
     def test_registered_refund_in_cash_closer(self, customers, sale, checkout, sale_record, sale_return, run_tag, default_config):
         name = f"QA RT Cash {run_tag}"
         customers.open().create(name)

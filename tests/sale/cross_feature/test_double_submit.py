@@ -66,7 +66,7 @@ class TestDoubleSubmit:
                 sale.page.reload()
                 sale.clear_holds()
 
-    @allure.story("BUG-SALE-057: double-clicking Confirm New Customer sends one create request")
+    @allure.story("TC-SALE-CU-13 / BUG-SALE-057: double-clicking Confirm New Customer sends one create request")
     @allure.issue("BUG-SALE-057")
     def test_add_customer_double_click_sends_one_request(self, customers, run_tag):
         customers.open().open_add_form().fill_add_form(f"QA DS Cust {run_tag}", unique_phone())

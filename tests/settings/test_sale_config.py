@@ -48,7 +48,7 @@ class TestSaleConfig:
         assert sale_config.state() == before
         assert not puts, f"Cancel must not save: {puts}"
 
-    @allure.story("BUG-SALE-031: double-clicking Save Changes must send one update")
+    @allure.story("TC-SALE-SC-05 / BUG-SALE-031: double-clicking Save Changes must send one update")
     @allure.issue("BUG-SALE-031")
     def test_double_click_save_sends_one_request(self, sale_config):
         sale_config.toggle("stockQty")

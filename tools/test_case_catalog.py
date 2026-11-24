@@ -3262,6 +3262,13 @@ except ImportError:  # run as a script from tools/
     from sale_cases import load as _load_sale_cases
 CASES.extend(_load_sale_cases(TC))
 
+# User Management cases are parsed from docs/USER_ROLE_MANAGEMENT.md (single source).
+try:
+    from tools.user_role_cases import load as _load_user_role_cases
+except ImportError:  # run as a script from tools/
+    from user_role_cases import load as _load_user_role_cases
+CASES.extend(_load_user_role_cases(TC))
+
 
 # ===========================================================================
 def all_rows() -> list[dict]:

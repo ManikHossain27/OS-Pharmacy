@@ -1,0 +1,26 @@
+{
+  "_comment": "Copy to test_data/staff_users.json (git-ignored) and fill in the accounts the product owner created for testing. Placeholders only here.",
+  "users": [
+    {
+      "label": "qa1",
+      "display_name": "User manik",
+      "phone": "01521503628",
+      "password": "12345678",
+      "user_type": "Pharmacist"
+    },
+    {
+      "label": "qa2",
+      "display_name": "Lars Sears",
+      "phone": "01521503627",
+      "password": "12345678",
+      "user_type": "Pharmacist"
+    },
+    {
+      "label": "qa3",
+      "display_name": "Anika Jennings",
+      "phone": "01521503626",
+      "password": "12345678",
+      "user_type": "Doctor"
+    }
+  ]
+}

@@ -110,9 +110,9 @@ ADD_PRODUCT_FIELDS = {
     "company": "company",                       # AntD select, required, has "+ add" button
     "generic": "generic",                       # AntD select, optional, has "+ add" button
     "qty_per_box": "quantityInBox",             # number, required, step=1, no min/max attr
-    # DISABLED in the UI, NOT marked required, BUT the backend rejects create with
-    # "Cost per box must not be null" -> product creation is blocked (BUG-PROD-001)
-    "cost_per_box": "lastPurchasePricePerBox",
+    # Was DISABLED with id ``lastPurchasePricePerBox`` until 2026-09 (backend rejected create: BUG-PROD-001); the field is now enabled and its id
+    # is ``costPerBox`` (seen live 2026-11-09)
+    "cost_per_box": "costPerBox",
     "retail_price_per_box": "retailPricePerBox",   # number, required
     "wholesale_price_per_box": "wholesalePricePerBox",  # number, required
     "medicine": "medicine",                     # checkbox, default checked

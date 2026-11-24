@@ -71,6 +71,57 @@ def ensure_logged_in(page: Page, state_path: Path | None = None) -> bool:
     return True
 
 
+def recover_session(page: Page, state_path: Path | None = None) -> None:
+    """The site logged this browser out (the page is on /login): log in again in place, save the new session and select
+    PHARMACY_NAME again, so the test can carry on instead of waiting on the login screen."""
+    from pages.common.pharmacy_selection_page import PharmacySelectionPage   # here: pages import this module
+    log.warning("logged out by the site on %s - logging in again and selecting %s", page.url, settings.pharmacy_name)
+    login(page, state_path or settings.auth_state_path)
+    PharmacySelectionPage(page).open().select(settings.pharmacy_name)
+    try:
+        save_state(page.context, state_path)
+    except Exception:
+        pass
+
+
+# what every page shows once it has loaded: the app shell, the login form, or the pharmacy picker (which has no sidebar)
+_LOADED = "aside, input#email, .pharmacy-card, button:has-text('Add new pharmacy or clinic')"
+_LOGIN_FIELD = "input#email"
+
+
+def install_relogin(page: Page, state_path: Path | None = None) -> Page:
+    """Make every ``page.goto`` on this (Owner) page survive a logout by the site.
+
+    Staging logs a session out now and then (e.g. when another browser refreshes the same saved login). The SPA then redirects to
+    /login, and any wait for the target page sat out its whole timeout on the login screen, test after test. After each ``goto``
+    this waits until the page has loaded (app shell, login form or pharmacy picker); on the login form it logs in again, selects
+    PHARMACY_NAME (``recover_session``) and repeats the ``goto``. Navigations to /login itself are left alone. Install it only on
+    pages of the Owner login - a staff session has its own credentials.
+    """
+    original = page.goto
+    busy = {"on": False}
+
+    def goto(url: str, **kwargs):
+        response = original(url, **kwargs)
+        if busy["on"] or "/login" in url:
+            return response
+        try:
+            page.locator(_LOADED).first.wait_for(state="attached", timeout=settings.nav_timeout)
+        except Exception:
+            return response                     # a page without the shell (or still loading): leave it to the caller's own wait
+        if "/login" in page.url or page.locator(_LOGIN_FIELD).count():
+            busy["on"] = True
+            try:
+                recover_session(page, state_path)
+            finally:
+                busy["on"] = False
+            response = original(url, **kwargs)
+        return response
+
+    page.goto = goto                            # type: ignore[method-assign]
+    return page
+
+
 def authenticated_context(browser: Browser, path: Path | None = None, **kwargs) -> BrowserContext:
     """New context pre-loaded with the saved session (created if missing)."""
     kwargs.setdefault("viewport", VIEWPORT)

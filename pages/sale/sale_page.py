@@ -34,8 +34,7 @@ class SalePage(BasePage):
 
     @allure.step("Open Sale")
     def open(self, route: str | None = None) -> "SalePage":
-        self.page.goto(self.ROUTE)
-        self.product_input.wait_for(state="attached", timeout=120_000)
+        self.goto_ready(self.ROUTE, self.product_input, state="attached", timeout=120_000)
         self.page.wait_for_timeout(1500)
         self.clear_cart()
         return self
@@ -74,9 +73,9 @@ class SalePage(BasePage):
         options = self.product_options(term)
         if not options:                           # Out of Stock Sale OFF hides a product that has no stock: 0 pieces
             return 0.0, 0.0
-        first = options[0]
-        m = re.search(r"(-?[\d,]+(?:\.\d+)?)\s*\|\s*pcs?\s*\|\s*(-?[\d,]+(?:\.\d+)?)\s*box", first)
-        assert m, f"no stock in the option text: {first!r}"
+        pattern = r"(-?[\d,]+(?:\.\d+)?)\s*\|\s*pcs?\s*\|\s*(-?[\d,]+(?:\.\d+)?)\s*box"
+        m = next((hit for hit in (re.search(pattern, o) for o in options) if hit), None)      # another product may match the term first
+        assert m, f"no stock in the option text: {options[0]!r}"
         self.page.keyboard.press("Escape")
         return float(m.group(1).replace(",", "")), float(m.group(2).replace(",", ""))
 
@@ -95,32 +94,60 @@ class SalePage(BasePage):
         option.click()
         self.page.wait_for_timeout(1500)
 
+    def last_purchase_per_piece(self, term: str, named: str | None = None) -> float:
+        """Select the product and read 'Last Purchase/pc Tk n' under the product box (the price the POS refuses to sell below)."""
+        self.select_product(term, named=named)
+        text = re.sub(r"\s+", " ", self.page.locator("main").inner_text())
+        m = re.search(r"Last Purchase/pc\s*Tk\s*([\d,]+(?:\.\d+)?)", text)
+        assert m, f"no 'Last Purchase/pc' under the product box: {text[:300]!r}"
+        return float(m.group(1).replace(",", ""))
+
     # ------------------------------------------------------------------ cart
     def set_unit(self, unit: str) -> None:
+        """Choose Pc or Box and check it took: the form can keep the unit of the previous line."""
         select = self.page.locator("#qtyUnitType").locator("xpath=ancestor::div[contains(@class,'ant-select')][1]")
-        if unit.lower().startswith("box") != ("box" in select.inner_text().lower()):
+        want_box = unit.lower().startswith("box")
+        for _ in range(3):
+            if want_box == ("box" in select.inner_text().lower()):
+                return
             select.click()
-            self.page.locator(OPTION).filter(has_text=re.compile("box" if unit.lower().startswith("box") else "pc", re.I)).first.dispatch_event("click")
+            self.page.locator(OPTION).filter(has_text=re.compile("box" if want_box else "pc", re.I)).first.dispatch_event("click")
+            self.page.wait_for_timeout(700)
+        raise AssertionError(f"the unit select would not switch to '{unit}': it shows '{select.inner_text()}'")
+
+    def unit_is(self, unit: str) -> bool:
+        select = self.page.locator("#qtyUnitType").locator("xpath=ancestor::div[contains(@class,'ant-select')][1]")
+        return unit.lower().startswith("box") == ("box" in select.inner_text().lower())
 
     def add_line(self, product: str, qty, unit: str = "pc", price=None, discount_pct=None, named: str | None = None,
                  discount_flat=None) -> None:
         """Add a cart line. ``price`` overrides the per-piece/per-box sale price; ``discount_pct`` is a line discount in %,
         ``discount_flat`` a line discount in Tk."""
         self.select_product(product, named=named)
+        if discount_flat is not None:            # choose the Tk type FIRST: changing it resets the unit and quantity of the form
+            select = self.page.locator("#discountType").locator("xpath=ancestor::div[contains(@class,'ant-select')][1]")
+            if "Tk" not in select.inner_text():
+                select.click()
+                self.page.locator(".ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option").filter(has_text="Tk").first.click()
         self.set_unit(unit)
         self.qty_input.fill(str(qty))
+        if not self.unit_is(unit):               # the unit flipped back while typing: set it again and retype the quantity
+            self.set_unit(unit)
+            self.qty_input.fill(str(qty))
         if price is not None:
             self.page.locator("#retailPrice, #retailPricePerBox, main input[id*='rice' i]:visible").first.fill(str(price))
         if discount_pct is not None:
             self.page.locator("#discountValue").fill(str(discount_pct))
         if discount_flat is not None:
-            select = self.page.locator("#discountType").locator("xpath=ancestor::div[contains(@class,'ant-select')][1]")
-            if "Tk" not in select.inner_text():
-                select.click()
-                self.page.locator(".ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option").filter(has_text="Tk").first.click()
             self.page.locator("#discountValue").fill(str(discount_flat))
         self.add_btn.click()
         self.page.wait_for_timeout(1500)
+
+    def checkout_blocked(self, wait_ms: int = 3_000) -> bool:
+        """True when Go to Sale Checkout stays disabled for the cart (e.g. a price below cost with Allow Loss Sale OFF: since the
+        2026-11 build the POS blocks it in the cart, earlier builds let it through to a 400 on Complete Sale)."""
+        self.page.wait_for_timeout(wait_ms)
+        return self.checkout_btn.is_disabled()
 
     def go_to_checkout(self) -> "SalePage":
         self.checkout_btn.click()
@@ -183,7 +210,11 @@ class SalePage(BasePage):
             pop = self.page.locator("button:visible", has_text=label)
         pop.last.wait_for(state="visible", timeout=15_000)
         self.page.wait_for_timeout(600)          # let the popover finish moving into place
-        pop.last.click()
+        try:
+            pop.last.click(timeout=15_000)
+        except Exception:                        # the popover can sit outside the viewport: click it through the DOM
+            self.page.evaluate("""(label) => { const b = [...document.querySelectorAll('.ant-popover:not(.ant-popover-hidden) button, button')]
+                .filter(x => x.innerText.trim() === label).pop(); if (b) b.click(); }""", label)
         self.page.wait_for_timeout(2_000)
         if dlg.is_visible():
             self.page.keyboard.press("Escape")

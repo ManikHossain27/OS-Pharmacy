@@ -3,7 +3,7 @@
 Field map (captured live 2026-09-08):
 
   productName*(text)  strength(text)  productType*(select)  company*(select,+add)
-  generic(select,+add)  quantityInBox*(number)  lastPurchasePricePerBox(number,DISABLED)
+  generic(select,+add)  quantityInBox*(number)  costPerBox(number; was lastPurchasePricePerBox, disabled, until 2026-09)
   retailPricePerBox*(number)  wholesalePricePerBox*(number)  medicine(checkbox, default on)
   --- Additional Information (collapsed) ---
   rackNo(number)  barcodeValue(text)  volume(text)  origin(select)

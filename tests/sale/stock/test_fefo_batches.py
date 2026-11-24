@@ -72,9 +72,8 @@ def _buy(page, run_tag, expiry, box_cost) -> float:
     return j.lines[0].qty_per_box
 
 
-@pytest.fixture()
-def batches(page, pharmacy, sale, checkout, run_tag, default_config) -> Batches:
-    """Product emptied, then batch 2 (late expiry, dearer) bought first and batch 1 (early expiry, cheaper) second."""
+def _empty(page, run_tag, sale, checkout) -> None:
+    """Bring FEFO_PRODUCT to 0 pcs (Stock Qty and Out of Stock Sale must be ON); skips the test when it cannot be emptied."""
     pieces = sale.open().stock_in_dropdown(term(FEFO_PRODUCT))[0]
     if pieces < 0:                                    # earlier out-of-stock sales left it negative: buy it back to >= 0
         _buy(page, run_tag, LATE, BOX_COST_2)
@@ -83,6 +82,14 @@ def batches(page, pharmacy, sale, checkout, run_tag, default_config) -> Batches:
         _sell(sale, checkout, int(pieces))
     if sale.open().stock_in_dropdown(term(FEFO_PRODUCT))[0] != 0:
         pytest.skip(f"{FEFO_PRODUCT} could not be emptied")
+
+
+@pytest.fixture()
+def batches(page, pharmacy, sale, checkout, run_tag, default_config) -> Batches:
+    """Product emptied, then batch 2 (late expiry, dearer) bought first and batch 1 (early expiry, cheaper) second.
+    Stock Qty ON (the dropdown shows stock only then) and Out of Stock Sale ON (so a negative stock is listed, not hidden)."""
+    default_config.apply({"stockQty": True, "outOfStockSale": True})
+    _empty(page, run_tag, sale, checkout)
     qpb = _buy(page, run_tag, LATE, BOX_COST_2)
     _buy(page, run_tag, EARLY, BOX_COST_1)
     return Batches(qpb, BOX_COST_1 / qpb, BOX_COST_2 / qpb, qpb, qpb)
@@ -116,9 +123,8 @@ class TestFefo:
 
     @allure.story("TC-SALE-IV-11: an expired batch is skipped - the sale is costed from the active batch")
     def test_expired_batch_is_skipped(self, page, pharmacy, sale, checkout, sale_record, run_tag, default_config):
-        pieces = sale.open().stock_in_dropdown(term(FEFO_PRODUCT))[0]
-        if pieces != 0:
-            pytest.skip(f"{FEFO_PRODUCT} must start at 0 pcs (has {pieces:g}); run test_oversell/other FEFO set-up first")
+        default_config.apply({"stockQty": True, "outOfStockSale": True})
+        _empty(page, run_tag, sale, checkout)
         qpb = _buy(page, run_tag, (15, "Jan", 2025), BOX_COST_1)       # already expired
         _buy(page, run_tag, LATE, BOX_COST_2)                          # active
         _sell(sale, checkout, 1)
@@ -139,6 +145,7 @@ class TestFefo:
     @allure.story("TC-SALE-HS-05: a held cart does not reserve stock - if the stock is sold meanwhile, resuming and completing is refused")
     def test_held_cart_does_not_reserve_stock(self, batches, sale, checkout, default_config):
         total = int(batches.pcs1 + batches.pcs2)
+        default_config.apply({"outOfStockSale": False, "stockQty": True})     # the resumed cart must be refused for the stock that is gone
         sale.open().clear_holds()
         sale.add_line(term(FEFO_PRODUCT), total, price=SELL_PRICE, named=FEFO_PRODUCT)
         sale.page.get_by_role("button", name="Hold Current Sale").click()
@@ -153,7 +160,7 @@ class TestFefo:
         assert status is not None and status >= 400, f"a resumed cart for stock that is gone was sold: {status} {body[:200]}"
         assert "stock" in body.lower(), f"refused without a stock reason: {body[:200]}"
 
-    @allure.story("BUG-SALE-041: selling beyond all stock (Out of Stock Sale ON) is still costed, not left at zero")
+    @allure.story("TC-SALE-IV-06 / BUG-SALE-041: selling beyond all stock (Out of Stock Sale ON) is still costed, not left at zero")
     @allure.issue("BUG-SALE-041")
     def test_oversell_is_costed(self, batches, sale, checkout, sale_record, sale_config):
         sale_config.apply({"outOfStockSale": True})

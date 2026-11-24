@@ -96,4 +96,5 @@ class TestCheckoutOracle:
         assert status == 201, f"{status} {raw[:200]}"
         b = _body(raw)
         assert (b["totalPrice"], b["finalPrice"], b["paidAmount"], b["dueAmount"], b["paymentStatus"]) == (50, 40, 40, 0, "PAID")
-        assert b["discountAmount"] == 10
+        # the waived Tk 10 is recorded as the settlement type (older builds booked it as discountAmount = 10)
+        assert b.get("settlementType") == "LESS" or b["discountAmount"] == 10, f"the shortfall is not recorded: {b.get('settlementType')!r}, discountAmount {b['discountAmount']}"

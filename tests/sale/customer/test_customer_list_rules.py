@@ -47,6 +47,7 @@ class TestCustomerList:
         assert customers.footer_total() == total
 
     @allure.story("TC-SALE-CU-16: page sizes 10 / 20 / 50, pages do not overlap and the last page holds the rest")
+    @allure.issue("BUG-SALE-065")
     def test_paging(self, customers):
         customers.open_list(size=10, page_no=1)
         total = customers.footer_total()
@@ -54,7 +55,8 @@ class TestCustomerList:
             pytest.skip(f"only {total} customers; paging needs at least 21")
         p1 = customers.row_phones()
         p2 = customers.open_list(size=10, page_no=2).row_phones()
-        assert len(p1) == 10 and len(p2) == 10 and not set(p1) & set(p2), "pages 1 and 2 overlap or are not full"
+        assert len(p1) == 10 and len(p2) == 10 and not set(p1) & set(p2), (
+            f"pages 1 and 2 overlap or are not full: page 1 has {len(p1)} rows, page 2 has {len(p2)}, shared {sorted(set(p1) & set(p2))}, total {total}")
         assert customers.open_list(size=20, page_no=1).row_phones() == p1 + p2, "20 per page must equal pages 1 and 2 at 10"
         assert len(customers.open_list(size=50, page_no=1).row_phones()) == min(50, total)
         last = (total + 9) // 10

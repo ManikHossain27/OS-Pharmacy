@@ -36,8 +36,7 @@ class SaleRecordPage(BasePage):
 
     @allure.step("Open Sale Record")
     def open(self, route: str | None = None) -> "SaleRecordPage":
-        self.page.goto(self.ROUTE)
-        self.page.locator(ROWS).first.wait_for(state="visible", timeout=120_000)
+        self.goto_ready(self.ROUTE, self.page.locator(ROWS).first, state="visible", timeout=120_000)
         self.page.wait_for_timeout(2_000)
         return self
 
@@ -45,8 +44,7 @@ class SaleRecordPage(BasePage):
         """Open the grid for the last ``days`` days through the URL (``from``/``to`` in ms, ``size``, ``page``); no date typing."""
         import time
         now = int(time.time() * 1000)
-        self.page.goto(f"{self.ROUTE}?size={size}&from={now - days * 86_400_000}&to={now + 86_400_000}&page={page_no}")
-        self.page.locator(ROWS).first.wait_for(state="visible", timeout=120_000)
+        self.goto_ready(f"{self.ROUTE}?size={size}&from={now - days * 86_400_000}&to={now + 86_400_000}&page={page_no}", self.page.locator(ROWS).first, state="visible", timeout=120_000)
         self.page.wait_for_timeout(2_000)
         return self
 
@@ -155,9 +153,9 @@ class SaleRecordPage(BasePage):
                 return " | ".join(msgs)
         return ""
 
-    def edit_first_line_qty(self, index: int, qty) -> str:
+    def edit_first_line_qty(self, index: int, qty, settle: tuple[str, ...] = ("Profit & Sale", "Less & Sale")) -> str:
         """Row Actions > Edit Sale; change the quantity of the first cart line, Update Sale (settling an excess/shortfall with the
-        walk-in option); returns the toast text."""
+        first visible option of ``settle``, by default the walk-in ones); returns the toast text."""
         self.open_row_action(index, "Edit Sale")
         self.page.get_by_text("Add to Cart").first.wait_for(timeout=90_000)
         self.page.wait_for_timeout(6_000)
@@ -172,7 +170,7 @@ class SaleRecordPage(BasePage):
         self.page.wait_for_timeout(2_000)
         self.page.get_by_role("button", name="Update Sale").click()
         self.page.wait_for_timeout(3_000)
-        for label in ("Profit & Sale", "Less & Sale"):
+        for label in settle:
             option = self.page.get_by_text(label)
             if option.count() and option.first.is_visible():
                 option.first.click()

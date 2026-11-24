@@ -41,8 +41,7 @@ class CustomerPage(BasePage):
 
     @allure.step("Open Customer List")
     def open(self, route: str | None = None) -> "CustomerPage":
-        self.page.goto(self.ROUTE)
-        self.add_btn.wait_for(state="visible", timeout=120_000)
+        self.goto_ready(self.ROUTE, self.add_btn, state="visible", timeout=120_000)
         self.page.wait_for_timeout(3_000)
         return self
 
@@ -56,8 +55,7 @@ class CustomerPage(BasePage):
         """The customer's JSON record from ``GET customers/{pharmacy}`` (keys: balance [Due +, Advance -], loyaltyPoint,
         loyaltyMember, totalOrders, totalSpent, discountPercentage, phoneNumber, active ...), read after searching ``name``."""
         import json
-        self.page.goto(self.ROUTE)
-        self.search_input.wait_for(state="visible", timeout=120_000)
+        self.goto_ready(self.ROUTE, self.search_input, state="visible", timeout=120_000)
         with self.page.expect_response(lambda r: r.request.method == "GET" and "/customers/" in r.url and "searchKey=" in r.url,
                                        timeout=60_000) as info:
             self.search_input.fill(name)
@@ -87,8 +85,7 @@ class CustomerPage(BasePage):
 
     def open_list(self, size: int = 10, page_no: int = 1, extra: str = "") -> "CustomerPage":
         """Open the list through the URL (``size``, ``page``, optional ``balanceFilter=DUE`` ...), no clicking."""
-        self.page.goto(f"{self.ROUTE}?size={size}&page={page_no}{extra}")
-        self.add_btn.wait_for(state="visible", timeout=120_000)
+        self.goto_ready(f"{self.ROUTE}?size={size}&page={page_no}{extra}", self.add_btn, state="visible", timeout=120_000)
         self.page.locator(ROWS).first.wait_for(state="visible", timeout=120_000)
         self.page.wait_for_timeout(2_500)
         return self
@@ -120,6 +117,7 @@ class CustomerPage(BasePage):
 
     def balance(self, text: str) -> float:
         """Signed balance of the row containing ``text``: Due positive, Advance negative, none 0."""
+        self.row(text).get_by_text("+880").first.wait_for(state="visible", timeout=30_000)       # the row's cells render after the row
         cell = self.row(text).inner_text().replace("\n", " ")
         m = re.search(r"(Due|Advance)\s*Tk\s*([\d,]+(?:\.\d+)?)", cell)
         if not m:
@@ -141,7 +139,8 @@ class CustomerPage(BasePage):
         self.page.wait_for_timeout(900)
         return self
 
-    def fill_add_form(self, name: str, phone: str, balance=None, balance_type: str = "Due", discount=None) -> "CustomerPage":
+    def fill_add_form(self, name: str, phone: str, balance=None, balance_type: str = "Due", discount=None,
+                      loyalty: bool = False) -> "CustomerPage":
         self._type(self.name_input, name)
         self._type(self.phone_input, phone)
         if discount is not None:
@@ -153,6 +152,10 @@ class CustomerPage(BasePage):
                 select.click()
                 self.page.locator(".ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option") \
                     .filter(has_text=balance_type).first.click()
+        if loyalty:                                            # the "Loyalty Member" switch (Inactive by default)
+            switch = self.page.locator(".ant-drawer:visible, [role=dialog]").last.locator("button[role=switch]").nth(1)
+            if switch.get_attribute("aria-checked") != "true":
+                switch.click()
         return self
 
     def confirm_add_double_click(self) -> int:
@@ -188,10 +191,11 @@ class CustomerPage(BasePage):
         self.page.wait_for_timeout(1_200)
 
     @allure.step("Create customer {name} ({balance_type} {balance})")
-    def create(self, name: str, phone: str | None = None, balance=None, balance_type: str = "Due", discount=None) -> str:
-        """Create a customer with a single click; returns the 10-digit phone used."""
+    def create(self, name: str, phone: str | None = None, balance=None, balance_type: str = "Due", discount=None,
+               loyalty: bool = False) -> str:
+        """Create a customer with a single click; returns the 10-digit phone used. ``loyalty`` makes them a Loyalty Member."""
         phone = phone or unique_phone()
-        self.open_add_form().fill_add_form(name, phone, balance, balance_type, discount)
+        self.open_add_form().fill_add_form(name, phone, balance, balance_type, discount, loyalty)
         status, body, text = self.submit_add_form()
         assert status is not None and status < 300, f"creating {name} failed: {status} {text}"
         self.page.wait_for_timeout(1_500)

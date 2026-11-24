@@ -31,9 +31,8 @@ class SaleReturnPage(BasePage):
 
     def search_options(self, text: str) -> list[str]:
         """Type in the 'Search by invoice no, customer...' box of an empty /sale-return; the dropdown options ([] for 'No data')."""
-        self.page.goto(self.ROUTE)
         box = self.page.locator("main input[role=combobox]").first
-        box.wait_for(state="visible", timeout=120_000)
+        self.goto_ready(self.ROUTE, box, state="visible", timeout=120_000)
         box.click()
         self.page.keyboard.type(text, delay=40)
         self.page.wait_for_timeout(5_000)

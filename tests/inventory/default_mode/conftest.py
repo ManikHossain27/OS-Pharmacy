@@ -76,7 +76,7 @@ def context(browser: Browser, storage_state_path) -> Iterator[BrowserContext]:
 
 @pytest.fixture(scope="session")
 def page(context: BrowserContext) -> Iterator[Page]:
-    pg = context.new_page()
+    pg = auth.install_relogin(context.new_page())        # a logout by the site is recovered on the next navigation
     errors: list[str] = []
     pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     pg.on("pageerror", lambda e: errors.append(f"PAGEERROR: {e}"))

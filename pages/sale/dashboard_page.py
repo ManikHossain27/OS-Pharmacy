@@ -43,8 +43,7 @@ class DashboardPage(BasePage):
         self._api = {}
         self.page.on("response", self._on_response)
         try:
-            self.page.goto(self.ROUTE)
-            self.page.get_by_text("Sale Summary").first.wait_for(timeout=120_000)
+            self.goto_ready(self.ROUTE, self.page.get_by_text("Sale Summary").first, timeout=120_000)
             self.page.wait_for_timeout(4_000)
             self._api = {}
             self.page.get_by_text("Recalculate").first.click()           # the cards may show cached figures
@@ -53,6 +52,9 @@ class DashboardPage(BasePage):
                 if all(n in self._api for n in _ENDPOINTS):
                     break
             self.page.wait_for_timeout(3_000)
+            for widget in ("Purchase Summary", "Units in Stock", "Total Treasury"):      # the cards below the first one render later
+                self.page.get_by_text(widget).first.wait_for(timeout=120_000)
+            self.page.wait_for_timeout(1_500)
         finally:
             self.page.remove_listener("response", self._on_response)
         return self
@@ -81,11 +83,15 @@ class DashboardPage(BasePage):
     # ------------------------------------------------------------------ what the screen shows
     def ui(self) -> dict[str, float]:
         text = re.sub(r"\s+", " ", self.page.locator("main").inner_text())
-        sale_part = text[text.index("Sale Summary"):text.index("Purchase Summary")]
+        low = text.lower()                                  # inner_text applies CSS text-transform: headings may come upper-case
+        start, end = low.find("sale summary"), low.find("purchase summary")
+        if start < 0 or end < start:
+            raise AssertionError(f"Dashboard: Sale/Purchase Summary headings not found in: {text[:600]}")
+        sale_part = text[start:end]
         out: dict[str, float] = {}
 
         def grab(key, pattern, source):
-            m = re.search(pattern, source)
+            m = re.search(pattern, source, re.I)
             out[key] = _num(m.group(1)) if m else float("nan")
 
         grab("sales", r"Sales Tk (-?[\d,.]+)", sale_part)
@@ -96,7 +102,8 @@ class DashboardPage(BasePage):
         grab("units_in_stock", r"Units in Stock (-?[\d,]+)", text)
         grab("stock_value", r"Stock Value Tk (-?[\d,.]+)", text)
         grab("treasury_total", r"Total Treasury Tk (-?[\d,.]+)", text)
-        tail = text[text.index("Balance as of"):] if "Balance as of" in text else text
+        at = low.find("balance as of")
+        tail = text[at:] if at >= 0 else text
         for key, label in (("cash", "CASH"), ("bank", "BANK"), ("card", "CARD"), ("mfs", "MFS")):
             grab(key, rf"{label} Tk (-?[\d,.]+)", tail)
         return out

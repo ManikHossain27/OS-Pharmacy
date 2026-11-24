@@ -13,6 +13,8 @@ import re
 import allure
 import pytest
 
+from playwright.sync_api import expect
+
 from tests.sale.conftest import PRODUCT
 from tests.sale.helpers import term
 
@@ -158,19 +160,22 @@ class TestPosCartInput:
                 problems.append(f"{value} {unit}: accepted, cart total Tk {sale.cart_total():g}")
         assert not problems, "; ".join(problems)
 
-    @allure.story("TC-SALE-PC-14: adding the same product twice keeps both quantities in the total")
-    @allure.issue("BUG-SALE-035")
+    @allure.story("TC-SALE-PC-14: adding the same product again replaces its cart line (one line per product - answer 13, as designed)")
     def test_same_product_twice(self, sale):
         sale.add_line(term(PRODUCT), 1, price=50, named=PRODUCT)
         sale.add_line(term(PRODUCT), 2, price=50, named=PRODUCT)
-        assert sale.cart_total() == pytest.approx(150.0), f"1 pc + 2 pcs of the same product give Tk {sale.cart_total():g}"
+        assert sale.cart_count() == 1, f"the same product is in the cart {sale.cart_count()} times; adding it again replaces its line"
+        assert sale.cart_total() == pytest.approx(100.0), \
+            f"1 pc then 2 pcs of the same product: the second add replaces the line (2 x Tk 50), cart total Tk {sale.cart_total():g}"
 
     @allure.story("TC-SALE-PC-15: editing a cart line updates the row and the total")
     def test_edit_cart_line(self, sale):
         sale.add_line(term(PRODUCT), 1, price=50, named=PRODUCT)
         sale.page.locator("main tbody tr.ant-table-row").first.locator("td").last.locator("div:has(> svg), svg").first.click()
         sale.qty_input.wait_for(state="visible", timeout=15_000)      # the line is loaded back into the add-to-cart form
+        expect(sale.qty_input).to_have_value("1", timeout=15_000)      # wait for the loaded "1": typing earlier gave "13"
         sale.qty_input.fill("3")
+        expect(sale.qty_input).to_have_value("3", timeout=5_000)
         sale.page.get_by_role("button", name="Save Changes").click()
         sale.page.wait_for_timeout(2_500)
         assert sale.cart_total() == pytest.approx(150.0), f"cart total Tk {sale.cart_total():g} after editing the quantity to 3"
@@ -225,7 +230,8 @@ class TestPosCartInput:
 @allure.feature("POS sale mode")
 class TestSaleMode:
 
-    @allure.story("TC-SALE-PC-20: switching the POS to Wholesale does not change the pharmacy-wide Business Type")
+    @allure.story("TC-SALE-PC-20 / TC-SALE-PC-27: switching the Sale page to Wholesale applies only to this user - the "
+                  "pharmacy-wide Business Type in Sale Config does not change (answer 12)")
     @allure.issue("BUG-SALE-014")
     def test_pos_toggle_is_not_pharmacy_wide(self, sale, sale_config):
         sale.open()

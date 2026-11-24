@@ -106,17 +106,42 @@ class TestCashier:
         finally:
             cashier.open().complete()
 
-    @allure.story("TC-SALE-CA-12: the cashier can change the quantity of a queued sale")
-    @allure.issue("BUG-SALE-045")
-    def test_cashier_can_edit_quantity(self, sale, checkout, cashier, sale_config):
+    @allure.story("TC-SALE-CA-12: the cashier changes the quantity of a queued sale through Edit Items; the approved sale has the new "
+                  "quantity and total")
+    def test_cashier_can_edit_quantity(self, sale, checkout, cashier, sale_record, sale_config):
+        from pages.sale.sale_checkout_page import SaleCheckoutPage
+        from pages.sale.sale_page import SalePage
+
         sale_config.apply({"separateCashier": True})
-        _send(sale, checkout)
+        _send(sale, checkout, qty=1)                                     # 1 pc at Tk PRICE goes to the queue
+        page = cashier.page
         try:
-            cashier.open()
-            qty_controls = cashier.page.locator("main input[placeholder*='uantity' i], main input[placeholder*='qty' i], main #qty")
-            assert qty_controls.count() > 0, "the cashier panel has no quantity control"
-        finally:
+            sale_id = cashier.open().open_sale_id()
+            page.get_by_role("button", name="Edit Items").click()        # opens 'Edit Sale #SALE_...', the POS cart of that sale
+            page.get_by_text(re.compile(r"Edit Sale")).first.wait_for(state="visible", timeout=60_000)
+            edit = SalePage(page)
+            page.locator("main tbody tr.ant-table-row").first.locator("td").last.locator("div:has(> svg), svg").first.click()
+            edit.qty_input.wait_for(state="visible", timeout=15_000)
+            page.wait_for_timeout(1_500)
+            edit.qty_input.fill("3")
+            page.get_by_role("button", name=re.compile("Save Changes|Add to Cart")).first.click()
+            page.wait_for_timeout(2_500)
+            assert edit.cart_total() == pytest.approx(3 * PRICE), f"the edited cart shows Tk {edit.cart_total():g}"
+            page.get_by_role("button", name="Go to Sale Checkout").click()
+            page.wait_for_url("**/sale/edit/checkout/**", timeout=60_000)
+            edit_checkout = SaleCheckoutPage(page)
+            edit_checkout.set_paid(3 * PRICE)                            # the paid amount keeps the old Tk PRICE until changed
+            with page.expect_response(lambda r: r.request.method == "PUT" and "/sales/update/" in r.url, timeout=60_000) as info:
+                page.get_by_role("button", name="Update Sale").click()
+            assert info.value.status < 300, f"Update Sale failed: {info.value.status} {info.value.text()[:200]}"
             cashier.open().complete()
+            row = next((r for r in sale_record.open().all_rows() if sale_id in r.raw), None)
+            assert row and row.bill == pytest.approx(3 * PRICE), f"the approved sale {sale_id} should be 3 pcs, Tk {3 * PRICE}: {row.raw if row else 'not found'}"
+        finally:
+            queue = cashier.open()
+            while queue.queue_count():                                     # leave the queue empty for the other tests
+                queue.complete()
+                queue = cashier.open()
 
     @allure.story("TC-SALE-CA-13: approving a queued sale produces the receipt")
     @allure.issue("BUG-SALE-050")

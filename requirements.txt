@@ -16,3 +16,4 @@ python-dotenv==1.0.1
 
 # Excel deliverable generation (tools/build_excel_report.py)
 openpyxl==3.1.5
+pytest-html==4.1.1

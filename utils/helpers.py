@@ -30,7 +30,10 @@ def timestamp() -> str:
 def screenshot(page: Page, name: str, attach: bool = True) -> Path:
     settings.screenshots_dir.mkdir(parents=True, exist_ok=True)
     path = settings.screenshots_dir / f"{name}_{timestamp()}.png"
-    page.screenshot(path=str(path), full_page=True)
+    try:                                                  # a full-page shot can hang on this slow site: bound it, then take the viewport only
+        page.screenshot(path=str(path), full_page=True, timeout=20_000)
+    except Exception:
+        page.screenshot(path=str(path), full_page=False, timeout=20_000)
     if attach:
         allure.attach.file(
             str(path), name=name, attachment_type=allure.attachment_type.PNG

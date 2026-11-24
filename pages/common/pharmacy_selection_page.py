@@ -24,6 +24,19 @@ class PharmacySelectionPage(BasePage):
         self.search_input = page.get_by_placeholder("Search")  # present only if list is long
 
     # ------------------------------------------------------------------
+    def open(self, route: str | None = None) -> "PharmacySelectionPage":
+        """/pharmacies has no sidebar: wait for the picker's own content (a card or "Add new"), not for the app shell. ``BasePage.open`` waits for
+        the sidebar and so always sat out the whole default timeout on this page."""
+        slug = route if route is not None else self.route
+        with allure.step(f"Open {self.base_url}{slug.lstrip('/')}"):
+            self.page.goto(self.base_url + slug.lstrip("/"), wait_until="domcontentloaded")
+            try:
+                self.page.locator(".pharmacy-card, button:has-text('Add new pharmacy or clinic')").first.wait_for(
+                    state="visible", timeout=settings.default_timeout)
+            except Exception:
+                self.log.warning("pharmacy picker content not visible within timeout on %s", self.page.url)
+        return self
+
     def card_for(self, name: str):
         card = self.cards.filter(has_text=name).first
         if card.count():

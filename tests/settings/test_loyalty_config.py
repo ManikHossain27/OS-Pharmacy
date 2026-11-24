@@ -8,9 +8,11 @@ from __future__ import annotations
 import allure
 import pytest
 
+from config import settings
+
 pytestmark = [pytest.mark.sale, pytest.mark.regression]
 
-VALID = dict(earning=100, redemption=10, min_redeem=50, max_redeem=500)
+VALID = settings.loyalty.as_dict()          # valid rules from .env LOYALTY_*
 
 
 @allure.epic("Sale")
@@ -59,16 +61,18 @@ class TestLoyaltyConfig:
     @allure.story("TC-SALE-LC-05: Minimum redeem above Maximum is rejected by the server with a clear message")
     def test_minimum_above_maximum_is_rejected(self, loyalty_config):
         before = loyalty_config.values()
-        loyalty_config.set(min_redeem=600, max_redeem=500)
+        maximum = settings.loyalty.max_redeem
+        minimum = maximum + max(settings.loyalty.min_redeem, 1)        # above the maximum
+        loyalty_config.set(min_redeem=minimum, max_redeem=maximum)
         status, _, text = loyalty_config.save()
-        assert status is not None and status >= 400, f"min 600 > max 500 was accepted: {status} {text}"
+        assert status is not None and status >= 400, f"min {minimum} > max {maximum} was accepted: {status} {text}"
         assert "greater than" in text.lower(), f"unclear message: {text!r}"
         assert loyalty_config.open().values() == before
 
     @allure.story("TC-SALE-LC-06: Cancel discards edits")
     def test_cancel_discards_edits(self, loyalty_config):
         before = loyalty_config.values()
-        loyalty_config.set(earning=7)
+        loyalty_config.set(earning=int(float(before["earning"] or 0)) + 1)     # any value other than the stored one
         loyalty_config.cancel_btn.click()
         loyalty_config.page.wait_for_timeout(2_000)
         assert loyalty_config.values() == before

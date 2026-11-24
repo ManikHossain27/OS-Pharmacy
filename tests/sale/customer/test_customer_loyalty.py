@@ -1,23 +1,31 @@
 """Customers (CU) and loyalty (LY) cases not covered by test_customer_flows.py / test_double_submit.py.
 
 Customer values are read from the list API response (``CustomerPage.record``): balance (Due +, Advance -), loyaltyPoint,
-totalOrders, totalSpent, discountPercentage. Loyalty tests use the existing loyalty member "Manik Hossain" and set the Loyalty
-Config themselves (the ``loyalty_config`` fixture puts the old numbers back). Redeeming points sends an SMS OTP, so no test
+totalOrders, totalSpent, discountPercentage. Loyalty tests use the loyalty member QA_LOYALTY_MEMBER (default "Manik Hossain") and save
+the Loyalty Config from ``settings.loyalty`` (.env LOYALTY_*; amounts and expected points are derived from it), the ``loyalty_config``
+fixture puts the old numbers back. Redeeming points sends an SMS OTP, so no test
 redeems (LY-04/05/07 were done by hand with the owner's own phone). Sales are real 1-2 piece sales of TEST PRODUCT.
 Tests assert the CORRECT behaviour; ``allure.issue`` names the bug that makes one fail today (docs/SALE_MANAGEMENT.md).
 """
 from __future__ import annotations
 
+import math
+import os
+
 import allure
 import pytest
 
+from config import settings
 from tests.sale.conftest import PRODUCT
 from tests.sale.helpers import sell, term
 
 pytestmark = [pytest.mark.sale, pytest.mark.regression]
 
-MEMBER = "Manik Hossain"           # loyalty member added by the tester
-EARN = dict(earning=100, redemption=10, min_redeem=50, max_redeem=500)    # Tk 100 = 1 point; 10 points = Tk 1
+MEMBER = os.getenv("QA_LOYALTY_MEMBER", "Manik Hossain")       # loyalty member added by the tester
+EARN = settings.loyalty.as_dict()                                # the Loyalty Program Config the tests save
+EARN_TK = settings.loyalty.earning                               # Tk per 1 point
+LY_PIECE_PRICE = EARN_TK * 5.25                                  # 2 pieces = 10.5 x the rule (Tk 1,050 at Tk 100 = 1 point)
+LY_EARNED = math.floor(2 * LY_PIECE_PRICE / EARN_TK)              # whole points: 10
 
 
 def _return_top_sale(sale_record, sale_return, qty: int) -> None:
@@ -132,12 +140,12 @@ class TestCustomerMore:
 @allure.feature("Loyalty")
 class TestLoyalty:
 
-    @allure.story("TC-SALE-LY-01: a loyalty member earns floor(amount / earning rule) points (Tk 1,050 at Tk 100 = 1 point: 10)")
+    @allure.story("TC-SALE-LY-01: a loyalty member earns floor(amount / earning rule) points (10.5 x the rule earns 10)")
     def test_member_earns_points(self, customers, sale, checkout, loyalty_config, default_config):
         _set_loyalty(loyalty_config, **EARN)
         before = customers.record(MEMBER)["loyaltyPoint"]
-        sell(sale, checkout, qty=2, price=525, customer=MEMBER)
-        assert customers.record(MEMBER)["loyaltyPoint"] == before + 10
+        sell(sale, checkout, qty=2, price=LY_PIECE_PRICE, customer=MEMBER)
+        assert customers.record(MEMBER)["loyaltyPoint"] == before + LY_EARNED
 
     @allure.story("TC-SALE-LY-02: a walk-in checkout has no loyalty section")
     def test_walk_in_has_no_loyalty(self, sale, checkout, default_config):
@@ -152,13 +160,14 @@ class TestLoyalty:
         _set_loyalty(loyalty_config, **EARN)
         name = f"QA LY Non {run_tag}"
         customers.open().create(name)
-        sell(sale, checkout, qty=2, price=525, customer=name)
+        sell(sale, checkout, qty=2, price=LY_PIECE_PRICE, customer=name)
         assert customers.record(name)["loyaltyPoint"] == 0
 
     @allure.story("TC-SALE-LY-06: below the minimum redemption the Apply Loyalty Points button is not offered")
     def test_below_minimum_hides_apply(self, customers, sale, checkout, loyalty_config, default_config):
-        _set_loyalty(loyalty_config, earning=100, redemption=10, min_redeem=900, max_redeem=1000)
-        assert customers.record(MEMBER)["loyaltyPoint"] < 900
+        balance = customers.record(MEMBER)["loyaltyPoint"]
+        minimum = int(balance) + 1                                     # a minimum just above what the member has
+        _set_loyalty(loyalty_config, **{**EARN, "min_redeem": minimum, "max_redeem": minimum + settings.loyalty.max_redeem})
         sale.open()
         sale.add_line(term(PRODUCT), 1, price=50, named=PRODUCT)
         sale.go_to_checkout()
@@ -170,7 +179,7 @@ class TestLoyalty:
     def test_full_return_reverses_points(self, customers, sale, checkout, sale_record, sale_return, loyalty_config, default_config):
         _set_loyalty(loyalty_config, **EARN)
         before = customers.record(MEMBER)["loyaltyPoint"]
-        sell(sale, checkout, qty=2, price=525, customer=MEMBER)
-        assert customers.record(MEMBER)["loyaltyPoint"] == before + 10, "set-up: the sale did not earn 10 points"
+        sell(sale, checkout, qty=2, price=LY_PIECE_PRICE, customer=MEMBER)
+        assert customers.record(MEMBER)["loyaltyPoint"] == before + LY_EARNED, f"set-up: the sale did not earn {LY_EARNED} points"
         _return_top_sale(sale_record, sale_return, qty=2)
         assert customers.record(MEMBER)["loyaltyPoint"] == before, "the points of a fully returned sale were kept"

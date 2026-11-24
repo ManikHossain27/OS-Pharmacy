@@ -32,11 +32,26 @@ def _int(name: str, default: int) -> int:
 
 
 @dataclass(frozen=True)
+class LoyaltyRules:
+    """The Loyalty Program Config the Sale tests save before they check points (env LOYALTY_EARNING / LOYALTY_REDEMPTION /
+    LOYALTY_MIN_REDEEM / LOYALTY_MAX_REDEEM). earning = Tk per 1 point; redemption = points per Tk 1; min / max = points per transaction."""
+    earning: int
+    redemption: int
+    min_redeem: int
+    max_redeem: int
+
+    def as_dict(self) -> dict[str, int]:
+        """Keyword arguments for ``LoyaltyConfigPage.set``."""
+        return {"earning": self.earning, "redemption": self.redemption, "min_redeem": self.min_redeem, "max_redeem": self.max_redeem}
+
+
+@dataclass(frozen=True)
 class Settings:
     env: Environment
     login_phone: str
     login_password: str
     pharmacy_name: str
+    pharmacy_id: str            # the API id of pharmacy_name (Manik Pharma B-1 = 602; Manik Pharma = 598)
 
     headless: bool
     browser: str
@@ -46,6 +61,7 @@ class Settings:
 
     run_destructive_tests: bool
     reuse_auth_state: bool
+    loyalty: LoyaltyRules
 
     project_root: Path = PROJECT_ROOT
     screenshots_dir: Path = field(default_factory=lambda: PROJECT_ROOT / "screenshots")
@@ -85,7 +101,8 @@ def _build() -> Settings:
         env=env,
         login_phone=os.getenv("LOGIN_PHONE", ""),
         login_password=os.getenv("LOGIN_PASSWORD", ""),
-        pharmacy_name=os.getenv("PHARMACY_NAME", "Manik Pharma"),
+        pharmacy_name=os.getenv("PHARMACY_NAME", "Manik Pharma B-1"),
+        pharmacy_id=os.getenv("PHARMACY_ID", "602"),
         headless=_bool("HEADLESS", True),
         browser=os.getenv("BROWSER", "chromium").strip().lower(),
         slow_mo=_int("SLOW_MO", 0),
@@ -93,6 +110,8 @@ def _build() -> Settings:
         nav_timeout=_int("NAV_TIMEOUT", 45_000),
         run_destructive_tests=_bool("RUN_DESTRUCTIVE_TESTS", False),
         reuse_auth_state=_bool("REUSE_AUTH_STATE", True),
+        loyalty=LoyaltyRules(earning=_int("LOYALTY_EARNING", 100), redemption=_int("LOYALTY_REDEMPTION", 10),
+                             min_redeem=_int("LOYALTY_MIN_REDEEM", 20), max_redeem=_int("LOYALTY_MAX_REDEEM", 50)),
     )
     s.ensure_dirs()
     return s

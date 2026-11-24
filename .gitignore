@@ -32,3 +32,6 @@ test-results/
 # OS
 .DS_Store
 Thumbs.db
+
+# Staff test accounts (credentials) and their saved sessions
+test_data/staff_users.json

@@ -43,7 +43,7 @@ class TestPosCart:
         if not sale.product_options(term(PRODUCT_2)):
             pytest.skip(f"second product {PRODUCT_2!r} not found - set QA_SALE_PRODUCT_2")
         sale.add_line(term(PRODUCT), 2, price=100, named=PRODUCT)
-        sale.add_line(term(PRODUCT_2), 3, price=PRODUCT_2_PRICE)
+        sale.add_line(term(PRODUCT_2), 3, price=PRODUCT_2_PRICE, named=PRODUCT_2)
         assert sale.cart_count() == 2
         assert abs(sale.cart_total() - (200 + 3 * PRODUCT_2_PRICE)) < TOL
 

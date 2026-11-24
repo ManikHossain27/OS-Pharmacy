@@ -89,7 +89,7 @@ class TestWalkInDiscountMatrix:
         body = json.loads(raw)
         assert (body["finalPrice"], body["paidAmount"], body["dueAmount"], body["paymentStatus"]) == (paid, paid, 0, "PAID"), body
 
-    @allure.story("TC-SALE-CK-35: walk-in pays MORE than the Final Price after a discount - 'Profit & Sale' treats the extra as profit: Paid, Due 0, no Advance")
+    @allure.story("TC-SALE-CK-35: walk-in pays MORE than the Final Price after a discount - 'Profit & Sale' treats the extra as profit: Overpaid, Due 0, no Advance")
     @allure.issue("BUG-SALE-008")
     @pytest.mark.parametrize("line,general,final", [((10, "%"), None, 180), (None, (25, "Tk"), 175)], ids=["line-pct", "general-flat"])
     def test_more_payment_after_discount(self, sale, checkout, default_config, line, general, final):
@@ -102,7 +102,8 @@ class TestWalkInDiscountMatrix:
         assert status == 201, f"{status} {raw[:200]}"
         body = json.loads(raw)
         assert (body["finalPrice"], body["dueAmount"]) == (final, 0), body
-        assert body["paymentStatus"] == "PAID", f"the extra Tk 20 must be profit, not an advance: payment status {body['paymentStatus']!r} ({body})"
+        # product owner (2026-11-23): a walk-in overpayment settled as Profit & Sale is Overpaid, never an Advance
+        assert body["paymentStatus"] == "OVERPAID", f"the extra Tk 20 must be profit, not an advance: payment status {body['paymentStatus']!r} ({body})"
 
 
 @allure.epic("Sale")

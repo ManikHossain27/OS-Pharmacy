@@ -23,8 +23,7 @@ class SaleConfigPage(BasePage):
 
     @allure.step("Open Sale Config")
     def open(self, route: str | None = None) -> "SaleConfigPage":
-        self.page.goto(self.ROUTE)
-        self.page.locator("#outOfStockSale").wait_for(state="visible", timeout=120_000)
+        self.goto_ready(self.ROUTE, self.page.locator("#outOfStockSale"), state="visible", timeout=120_000)
         self.page.wait_for_timeout(2_000)           # the stored values arrive after the form renders
         return self
 

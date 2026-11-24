@@ -147,7 +147,7 @@ class TestCustomerAtCheckout:
         sale.add_line(term(PRODUCT), 1, price=50, named=PRODUCT)
         sale.go_to_checkout()
 
-    @allure.story("BUG-SALE-017: a customer's Due is labelled Due at checkout")
+    @allure.story("TC-SALE-CK-13 / BUG-SALE-017: a customer's Due is labelled Due at checkout")
     @allure.issue("BUG-SALE-017")
     def test_due_is_labelled_due(self, customers, sale, checkout, run_tag, default_config):
         name = f"QA CU Lbl {run_tag}"
@@ -156,7 +156,7 @@ class TestCustomerAtCheckout:
         panel = checkout.choose_customer(name)
         assert "Previous Balance (Due)" in panel, f"a Tk 100 Due is not labelled Due: {panel!r}"
 
-    @allure.story("BUG-SALE-029: the customer's default discount is applied at checkout")
+    @allure.story("TC-SALE-CK-22 / BUG-SALE-029: the customer's default discount is applied at checkout")
     @allure.issue("BUG-SALE-029")
     def test_default_discount_is_applied(self, customers, sale, checkout, run_tag, default_config):
         name = f"QA CU Disc {run_tag}"

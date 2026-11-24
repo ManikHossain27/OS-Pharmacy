@@ -108,6 +108,10 @@ def sheet_summary(wb: Workbook) -> None:
     ws.append(["Env note (2026-09-14/15)", "The same BUG-API-001 pattern also appears as spurious 'pharmacy not found' skips whenever the reused Playwright auth state (playwright/.auth/state.json) goes stale after ~30-40 min of continuous runs - not an actual outage; deleting that file and rerunning resolves it."])
     ws.append(["Env note (2026-09-16)", "Inventory Return and Stock Adjustment had zero prior coverage and were tested live end-to-end for the first time this session, including completion, cancellation/reversal, and Details-view accuracy against the raw API. Customizations > Product Type create was regression-confirmed still broken (BUG-PTYPE-001, unchanged); Company create and the new Payment Method List sub-page were spot-checked with no regressions found."])
     ws.append(["Env note (2026-10-27)", "Sale Management (Sale Config, Loyalty Config, Customer, POS/Checkout, Hold, Cashier, Sale Record, Sale Return, Dashboard reconciliation) was executed with Playwright MCP (Chromium; Firefox and WebKit for a smoke check) in Manik Pharma; cases are listed under Module 'Sale' (source: docs/SALE_MANAGEMENT.md). Real sales, returns, cancellations, customers, loyalty redemptions (SMS OTP) and cashier approvals were created on staging. Sale Config, Loyalty Config and Invoice Config were changed for the tests and restored to their original values. Cases that need a second user role, a multi-batch product or a PDF parser are Blocked with the reason in Remarks."])
+    ws.append(["Env note (2026-11-19..22)", "Sale re-test of the new build in Manik Pharma B-1 (id 602) and Manik Pharma B-2 (id 604), two headed "
+               "browsers in parallel (377 automated tests; results merged per test, latest wins: reports/sale_parallel_2026-11-19). 36 cases "
+               "turned Fail -> Pass (26 bugs marked 'Fixed - verified 2026-11-22'), 7 turned Pass -> Fail (BUG-SALE-073..076), 29 edge-case "
+               "rows added (BUG-SALE-077..081). The trial pharmacies have no SMS credit, so loyalty earning / redemption cases are Blocked there."])
     ws.append([])
 
     ws.append(["Metric", "Count", "%"])

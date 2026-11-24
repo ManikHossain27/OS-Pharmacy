@@ -16,10 +16,26 @@ from tests.inventory.default_mode.conftest import (  # noqa: F401
 
 @pytest.fixture()
 def sale_config(page, pharmacy):
-    """The Sale Config page. The persisted switches are put back after the test, whatever it changed."""
+    """The Sale Config page. The persisted switches are put back after the test, whatever it changed.
+
+    Every Sale test uses it, and each Sale Config load takes 10-30 s on staging, so the teardown re-opens the page only when a
+    PUT sales-configs request was sent during the test (by this page object or any other on the page)."""
+    saves: list[str] = []
+
+    def _on_request(req) -> None:
+        if req.method == "PUT" and "sales-configs" in req.url:
+            saves.append(req.url)
+
     cfg = SaleConfigPage(page).open()
     original = cfg.state()
+    page.on("request", _on_request)
     yield cfg
+    try:
+        page.remove_listener("request", _on_request)
+    except Exception:
+        pass
+    if not saves:
+        return
     try:
         now = SaleConfigPage(page).open()
         if now.state() != original:
@@ -29,11 +45,16 @@ def sale_config(page, pharmacy):
         pass
 
 
+DEFAULTS = {"outOfStockSale": False, "allowLossSale": False, "stockQty": False, "companyName": False,
+            "profitMargin": False, "rackNo": False, "separateCashier": False, "retail": True}
+
+
 @pytest.fixture()
 def default_config(sale_config):
-    """Sale Config with every toggle OFF and Retail (the pharmacy's defaults), restored by ``sale_config``."""
-    sale_config.apply({"outOfStockSale": False, "allowLossSale": False, "stockQty": False, "companyName": False,
-                       "profitMargin": False, "rackNo": False, "separateCashier": False, "retail": True})
+    """Sale Config with every toggle OFF and Retail (the pharmacy's defaults), restored by ``sale_config``.
+    Saves only when the stored config differs from the defaults (``sale_config`` has just read it)."""
+    if sale_config.state() != DEFAULTS:
+        sale_config.apply(DEFAULTS)
     return sale_config
 
 

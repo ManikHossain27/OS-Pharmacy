@@ -55,7 +55,7 @@ class TestSaleRecord:
         rows = sale_record.all_rows()
         assert rows and all(r.status == "Cancelled" for r in rows), [r.status for r in rows]
 
-    @allure.story("BUG-SALE-010: a cancelled sale leaves the Sale Record tiles")
+    @allure.story("TC-SALE-SR-02 / BUG-SALE-010: a cancelled sale leaves the Sale Record tiles")
     @allure.issue("BUG-SALE-010")
     def test_cancelled_sale_leaves_the_tiles(self, sale, checkout, sale_record, default_config):
         sell(sale, checkout)
@@ -74,6 +74,7 @@ class TestSaleRecord:
     @allure.story("TC-SALE-SR-10: cancelling a sale puts the stock back")
     def test_cancel_restores_stock(self, sale, checkout, sale_record, default_config):
         from tests.sale.conftest import PRODUCT
+        default_config.apply({"stockQty": True})                     # the dropdown shows stock only with Stock Qty ON
         before = _stock(sale, PRODUCT.lower())
         sell(sale, checkout, qty=2)
         assert _stock(sale, PRODUCT.lower()) == before - 2, "set-up: the sale should take 2 pieces"

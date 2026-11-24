@@ -37,12 +37,11 @@ class TestSaleRecordActions:
     def test_edit_to_zero_quantity(self, sale, checkout, sale_record, default_config):
         make_sale(sale, checkout, qty=2, price=50)
         old = sale_record.open().top_row()
-        try:
-            sale_record.edit_first_line_qty(0, 0)
-        except Exception:
-            pass                                                # the form may refuse before an update is sent
+        sale_record.edit_first_line_qty(0, 0)                   # an error here is a test failure, not a pass (it used to be swallowed)
         sale_record.open()
-        assert sale_record.top_row().bill == old.bill, f"bill {old.bill} -> {sale_record.top_row().bill} after editing the quantity to 0"
+        now = sale_record.top_row()
+        assert now.sale_id == old.sale_id and now.bill == old.bill, \
+            f"{old.sale_id}: bill {old.bill} -> {now.bill} after editing the quantity to 0 ({now.raw})"
 
     @allure.story("TC-SALE-SR-09: Pay Due reduces the sale's Due and the customer's balance; paying the rest makes the sale Paid")
     def test_pay_due(self, sale, checkout, sale_record, customers, run_tag, default_config):

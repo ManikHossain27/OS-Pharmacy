@@ -1,4 +1,5 @@
-"""Checkout cases not covered by test_checkout_calculations.py (CK-01, 11, 12, 14, 15, 17, 18, 19, 21, 23, 24, 26, 27, 28, 29, 30, 31, 32).
+"""Checkout cases not covered by test_checkout_calculations.py (CK-01, 11, 12, 14, 15, 18, 19, 21, 23, 24, 26, 27, 28, 29, 30, 31, 32).
+CK-17 (card commission) is in test_checkout_card_commission.py.
 
 Each test puts 1-2 pieces of TEST PRODUCT at Tk 50 in the cart and works on the checkout screen. Sales that are completed are real.
 Tests assert the CORRECT behaviour; ``allure.issue`` names the bug that makes one fail today (docs/SALE_MANAGEMENT.md).
@@ -23,6 +24,17 @@ def _to_checkout(sale, qty=2, price=50, discount_pct=None):
     sale.add_line(term(PRODUCT), qty, price=price, discount_pct=discount_pct, named=PRODUCT)
     sale.go_to_checkout()
     sale.page.wait_for_timeout(2_000)
+    _switch_off_chips(sale.page)
+
+
+def _switch_off_chips(page) -> None:
+    """Card Commission, Cash Received and Note are kept with the server-held cart, not with its lines: deleting the lines leaves them on, and
+    the next cart then starts with a locked CARD tender. Click every chip whose input is showing, so each test starts clean."""
+    for placeholder, label in (("Enter card commission", "Card Commission"), ("Enter cash received amount here", "Cash Received"),
+                               ("Type note here..", "Note")):
+        if page.get_by_placeholder(placeholder).count():
+            page.locator("main button:visible", has_text=label).first.click()
+            page.wait_for_timeout(700)
 
 
 OPTIONS = ".ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option"
@@ -30,10 +42,17 @@ OPTIONS = ".ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-ite
 
 def _open_method(page) -> list[str]:
     """Open the payment-method select (retrying while the screen re-renders) and return the options it offers."""
-    select = page.locator("main .ant-select").filter(has_text=re.compile("^(CASH|BANK|CARD|MFS)$")).first
-    select.wait_for(state="visible", timeout=60_000)
+    select = page.locator("main .ant-select").filter(has_text=re.compile(r"^\s*(CASH|BANK|CARD|MFS)\s*$")).first
+    try:
+        select.wait_for(state="visible", timeout=60_000)
+    except Exception:
+        seen = [t.strip() for t in page.locator("main .ant-select").all_inner_texts()]
+        raise AssertionError(f"no payment-method select on {page.url}: selects {seen}; page text {re.sub(chr(10), ' / ', page.locator('main').inner_text())[:200]!r}")
     for _ in range(4):
-        select.click()
+        try:
+            select.click(timeout=10_000)
+        except Exception:                                   # something covers it or the layout is still moving: open it as the user's mouse would
+            select.locator(".ant-select-selector").dispatch_event("mousedown")
         try:
             page.locator(OPTIONS).first.wait_for(state="visible", timeout=4_000)
             return page.locator(OPTIONS).all_inner_texts()
@@ -87,15 +106,6 @@ class TestCheckoutScreen:
             if value != "12.345" and paid != 0 and paid == float(value):
                 problems.append(f"{value!r} was accepted as the paid amount")
         assert not problems, "; ".join(problems)
-
-    @allure.story("TC-SALE-CK-17: a 2 % card commission is added to the final price (Tk 100 -> 102)")
-    def test_card_commission(self, sale, checkout):
-        _to_checkout(sale)
-        _chip(checkout, "Card Commission")
-        sale.page.get_by_placeholder("Enter card commission").fill("2")
-        sale.page.wait_for_timeout(1_500)
-        summary = checkout.summary()
-        assert summary.get("Card Commission") == pytest.approx(2.0) and summary["Final Price"] == pytest.approx(102.0), summary
 
     @allure.story("TC-SALE-CK-18: cash received above the bill shows the change to give back")
     def test_cash_received_change(self, sale, checkout):
@@ -172,7 +182,10 @@ class TestCheckoutScreen:
         sale.page.wait_for_timeout(1_000)
         methods = sale.page.locator("main .ant-select").filter(has_text=re.compile("^(CASH|BANK|CARD|MFS)$"))
         for index, method in ((0, "CARD"), (1, "CASH")):                    # both rows start on the last used method
-            methods.nth(index).click()
+            try:
+                methods.nth(index).click(timeout=10_000)
+            except Exception:
+                methods.nth(index).locator(".ant-select-selector").dispatch_event("mousedown")
             sale.page.locator(OPTIONS).filter(has_text=method).last.click()
             sale.page.wait_for_timeout(600)
         assert checkout.summary()["Total Paid"] == pytest.approx(100.0) and checkout.summary()["Due"] == pytest.approx(0.0)

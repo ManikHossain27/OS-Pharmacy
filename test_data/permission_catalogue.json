@@ -1,0 +1,446 @@
+[
+ {
+  "key": "DASHBOARD",
+  "label": "Dashboard",
+  "section": "Overview",
+  "actions": [
+   "VIEW"
+  ]
+ },
+ {
+  "key": "ANALYTICS",
+  "label": "Analytics",
+  "section": "Overview",
+  "actions": [
+   "VIEW"
+  ]
+ },
+ {
+  "key": "EXPIRED_PRODUCTS",
+  "label": "Expired Products",
+  "section": "Overview",
+  "actions": [
+   "VIEW"
+  ]
+ },
+ {
+  "key": "DUE_COLLECT",
+  "label": "Due Collect",
+  "section": "Overview",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "DELETE"
+  ]
+ },
+ {
+  "key": "CASHIER",
+  "label": "Cashier",
+  "section": "Sale",
+  "actions": [
+   "VIEW",
+   "EDIT",
+   "DELETE"
+  ]
+ },
+ {
+  "key": "SALE",
+  "label": "Sale",
+  "section": "Sale",
+  "actions": [
+   "CREATE"
+  ]
+ },
+ {
+  "key": "SALE_RECORD",
+  "label": "Sale Record",
+  "section": "Sale",
+  "actions": [
+   "VIEW",
+   "EDIT",
+   "DELETE"
+  ]
+ },
+ {
+  "key": "CUSTOMER",
+  "label": "Customer List",
+  "section": "Sale",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT"
+  ]
+ },
+ {
+  "key": "CUSTOMER_PAYMENT",
+  "label": "Customer Payment",
+  "section": "Sale",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "DELETE"
+  ]
+ },
+ {
+  "key": "SALE_RETURN",
+  "label": "Sale Return",
+  "section": "Sale Return",
+  "actions": [
+   "CREATE"
+  ]
+ },
+ {
+  "key": "SALE_RETURN_RECORD",
+  "label": "Sale Return Record",
+  "section": "Sale Return",
+  "actions": [
+   "VIEW",
+   "DELETE"
+  ]
+ },
+ {
+  "key": "INVENTORY",
+  "label": "Inventory",
+  "section": "Inventory",
+  "actions": [
+   "CREATE"
+  ]
+ },
+ {
+  "key": "INVENTORY_RECORD",
+  "label": "Inventory Record",
+  "section": "Inventory",
+  "actions": [
+   "VIEW",
+   "EDIT",
+   "DELETE"
+  ]
+ },
+ {
+  "key": "SUPPLIER",
+  "label": "Supplier List",
+  "section": "Inventory",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT"
+  ]
+ },
+ {
+  "key": "SUPPLIER_PAYMENT",
+  "label": "Supplier Payment",
+  "section": "Inventory",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "DELETE"
+  ]
+ },
+ {
+  "key": "INVENTORY_RETURN",
+  "label": "Inventory Return",
+  "section": "Inventory Return",
+  "actions": [
+   "CREATE"
+  ]
+ },
+ {
+  "key": "INVENTORY_RETURN_RECORD",
+  "label": "Inventory Return Record",
+  "section": "Inventory Return",
+  "actions": [
+   "VIEW",
+   "DELETE"
+  ]
+ },
+ {
+  "key": "STOCK_ADJUST",
+  "label": "Stock Adjust",
+  "section": "Stock Adjust",
+  "actions": [
+   "CREATE"
+  ]
+ },
+ {
+  "key": "STOCK_ADJUST_RECORD",
+  "label": "Stock Adjust Record",
+  "section": "Stock Adjust",
+  "actions": [
+   "VIEW",
+   "EDIT",
+   "DELETE"
+  ]
+ },
+ {
+  "key": "REQUISITION",
+  "label": "Requisition",
+  "section": "Requisition",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT",
+   "DELETE"
+  ]
+ },
+ {
+  "key": "PRODUCTS",
+  "label": "My Products List",
+  "section": "Products",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT"
+  ]
+ },
+ {
+  "key": "PRODUCT_CATALOG",
+  "label": "Product Catalog",
+  "section": "Products",
+  "actions": [
+   "VIEW",
+   "CREATE"
+  ]
+ },
+ {
+  "key": "BARCODE",
+  "label": "Barcode Generator",
+  "section": "Products",
+  "actions": [
+   "VIEW"
+  ]
+ },
+ {
+  "key": "CASH_CLOSER",
+  "label": "Cash Closer",
+  "section": "Accounting",
+  "actions": [
+   "VIEW",
+   "EDIT"
+  ]
+ },
+ {
+  "key": "EXPENSE",
+  "label": "Expenses",
+  "section": "Accounting",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT",
+   "DELETE"
+  ]
+ },
+ {
+  "key": "INCOME",
+  "label": "Income",
+  "section": "Accounting",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT",
+   "DELETE"
+  ]
+ },
+ {
+  "key": "USER_ACCOUNTS",
+  "label": "User Accounts",
+  "section": "Accounting",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT",
+   "DELETE"
+  ]
+ },
+ {
+  "key": "MONEY_TRANSFER",
+  "label": "Money Transfer",
+  "section": "Accounting",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "DELETE"
+  ]
+ },
+ {
+  "key": "ADDITIONAL_BALANCE",
+  "label": "Additional Balance",
+  "section": "Accounting",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT",
+   "DELETE"
+  ]
+ },
+ {
+  "key": "COMPANY",
+  "label": "Company List",
+  "section": "Customizations",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT"
+  ]
+ },
+ {
+  "key": "GENERIC",
+  "label": "Generic List",
+  "section": "Customizations",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT"
+  ]
+ },
+ {
+  "key": "PRODUCT_TYPE",
+  "label": "Product Types List",
+  "section": "Customizations",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT"
+  ]
+ },
+ {
+  "key": "PAYMENT_METHOD",
+  "label": "Payment Method List",
+  "section": "Customizations",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT"
+  ]
+ },
+ {
+  "key": "INCOME_CATEGORY",
+  "label": "Income Category List",
+  "section": "Customizations",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT"
+  ]
+ },
+ {
+  "key": "EXPENSE_CATEGORY",
+  "label": "Expense Category List",
+  "section": "Customizations",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT"
+  ]
+ },
+ {
+  "key": "ONLINE_STORE",
+  "label": "Online Store",
+  "section": "Online Store",
+  "actions": [
+   "VIEW",
+   "EDIT"
+  ]
+ },
+ {
+  "key": "ONLINE_STORE_ORDERS",
+  "label": "Online Store Orders",
+  "section": "Online Store",
+  "actions": [
+   "VIEW",
+   "EDIT"
+  ]
+ },
+ {
+  "key": "DOCTOR",
+  "label": "Doctor List",
+  "section": "Doctors Portal",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT",
+   "DELETE"
+  ]
+ },
+ {
+  "key": "PRESCRIPTION_SETTINGS",
+  "label": "Prescription Settings",
+  "section": "Doctors Portal",
+  "actions": [
+   "VIEW",
+   "EDIT"
+  ]
+ },
+ {
+  "key": "PATIENT",
+  "label": "Patient List",
+  "section": "Doctors Portal",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT",
+   "DELETE"
+  ]
+ },
+ {
+  "key": "PRESCRIPTION",
+  "label": "Prescriptions",
+  "section": "Doctors Portal",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT",
+   "DELETE"
+  ]
+ },
+ {
+  "key": "PRESCRIPTION_TEMPLATE",
+  "label": "Prescription Templates",
+  "section": "Doctors Portal",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT",
+   "DELETE"
+  ]
+ },
+ {
+  "key": "QUICK_LIST",
+  "label": "Quick List",
+  "section": "Doctors Portal",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT"
+  ]
+ },
+ {
+  "key": "SETTINGS",
+  "label": "Settings",
+  "section": "Settings",
+  "actions": [
+   "VIEW",
+   "EDIT"
+  ]
+ },
+ {
+  "key": "USERS",
+  "label": "User List",
+  "section": "User Management",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT"
+  ]
+ },
+ {
+  "key": "ROLES",
+  "label": "Roles & Permissions",
+  "section": "User Management",
+  "actions": [
+   "VIEW",
+   "CREATE",
+   "EDIT",
+   "DELETE"
+  ]
+ }
+]

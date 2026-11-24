@@ -1,0 +1,13 @@
+{
+  "_comment": "Sidebar label -> grid screen key where the label differs from the grid label (labels equal to a grid label map by themselves). null = a link of no grid screen (never for staff). extra_route = a screen without a sidebar link.",
+  "link_screen": {
+    "Shortlist": "REQUISITION", "Requisition Record": "REQUISITION",
+    "Overview": "ONLINE_STORE", "Store Setup": "ONLINE_STORE", "Product": "ONLINE_STORE", "Customization": "ONLINE_STORE",
+    "Marketing": "ONLINE_STORE", "Customers": "ONLINE_STORE", "Payment & Delivery": "ONLINE_STORE", "Connect Domain": "ONLINE_STORE", "Pages": "ONLINE_STORE",
+    "Order": "ONLINE_STORE_ORDERS",
+    "Sale Config": "SETTINGS", "Inventory Config": "SETTINGS", "Invoice Config": "SETTINGS", "Product Config": "SETTINGS",
+    "Loyalty Config": "SETTINGS", "Bulk SMS Config": "SETTINGS",
+    "My Billing": null, "Subscription Plans": null
+  },
+  "extra_route": {"CASHIER": "/cashier"}
+}

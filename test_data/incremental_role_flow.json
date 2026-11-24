@@ -1,0 +1,21 @@
+{
+  "_comment": "Keyword flow of ONE step of the incremental role test (tests/user_management/permissions/test_incremental_role.py). Keywords are defined in utils/keywords/role_keywords.py. only_step: run for that step number only; always: run even when an earlier keyword raised.",
+  "role": "QA Incremental Role",
+  "flow": [
+    {"keyword": "owner_ready", "title": "Owner is signed in on Manik Pharma (signs in again from .env when the session expired)"},
+    {"keyword": "prepare_role", "title": "Role holds exactly the previous permissions and belongs to the staff user"},
+    {"keyword": "edit_role_add_permission", "title": "Edit Role: tick ONE more permission and confirm"},
+    {"keyword": "verify_saved_role", "title": "1. Saved role = previous permissions + the new key"},
+    {"keyword": "staff_signs_in_fresh", "title": "Staff user signs in again in a fresh browser context"},
+    {"keyword": "verify_session_permissions", "title": "2. Session permissions: nothing lost, new codes recorded"},
+    {"keyword": "verify_sidebar", "title": "3. Sidebar shows exactly the allowed menus"},
+    {"keyword": "verify_page_and_controls", "title": "4/5. The page opens and its create / edit / delete controls follow the permission"},
+    {"keyword": "verify_other_pages_blocked", "only_step": 1, "title": "6. Every other page is blocked by direct URL"},
+    {"keyword": "close_staff", "always": true, "title": "Close the staff browser context"},
+    {"keyword": "record_step", "always": true, "title": "Record the step result"}
+  ],
+  "cleanup_flow": [
+    {"keyword": "owner_ready", "title": "Owner is signed in on Manik Pharma"},
+    {"keyword": "cleanup_incremental_role", "title": "Staff user back on the normal role; incremental role and recorded results removed"}
+  ]
+}

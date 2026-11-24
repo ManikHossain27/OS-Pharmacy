@@ -15,6 +15,7 @@ import json
 import re
 from dataclasses import dataclass, field
 
+from config import settings
 from pages.sale.customer_page import CustomerPage
 from pages.sale.cash_closer_page import CashCloserPage
 from pages.sale.dashboard_page import DashboardPage
@@ -45,7 +46,7 @@ def read_product(page, sale, name: str = PRODUCT) -> ProductState:
         if resp.request.method != "GET":
             return
         try:
-            if "/pharmacy-products/598?" in resp.url and "searchKey" in resp.url:
+            if f"/pharmacy-products/{settings.pharmacy_id}?" in resp.url and "searchKey" in resp.url:
                 captured["list"] = resp.json()
             elif "/stock-batches/" in resp.url and "page=0" in resp.url and "batches" not in captured:
                 captured["batches"] = resp.json()

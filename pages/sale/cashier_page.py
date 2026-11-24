@@ -23,8 +23,7 @@ class CashierPage(BasePage):
 
     @allure.step("Open Cashier")
     def open(self, route: str | None = None) -> "CashierPage":
-        self.page.goto(self.ROUTE)
-        self.page.get_by_text("Waiting in Queue").first.wait_for(timeout=120_000)
+        self.goto_ready(self.ROUTE, self.page.get_by_text("Waiting in Queue").first, timeout=120_000)
         self.page.wait_for_timeout(6_000)               # the queue list loads after the header
         return self
 

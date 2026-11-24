@@ -16,6 +16,8 @@ native attempt actually worked.
 """
 from __future__ import annotations
 
+import re
+
 import time
 from typing import Callable
 
@@ -42,6 +44,9 @@ _JS_REAL_CLICK = """
 """
 
 
+# the login form's "Phone number" field (its accessible name is not exactly that label, the id is stable)
+LOGIN_FIELD = "input#email"
+
 class BasePage:
     #: subclasses set this to the route slug (see utils.constants.ROUTES)
     route: str = ""
@@ -63,12 +68,33 @@ class BasePage:
         with allure.step(f"Open {url}"):
             self.page.goto(url, wait_until="domcontentloaded")
             self.wait_for_app_ready()
+            if "/login" in self.page.url and "/login" not in url:      # logged out by the site: log in again and retry once
+                from utils import auth
+                auth.recover_session(self.page)
+                self.page.goto(url, wait_until="domcontentloaded")
+                self.wait_for_app_ready()
         return self
+
+    def goto_ready(self, url: str, ready, state: str = "visible", timeout: int = 120_000) -> None:
+        """Go to ``url`` and wait for ``ready`` (a Locator) - or for the login form: when the site has logged the session out it
+        redirects to /login, and waiting only for ``ready`` would sit out the whole timeout on the login screen. On /login it logs
+        in again, selects the pharmacy and goes to ``url`` once more (``utils.auth.recover_session``)."""
+        from utils import auth                                     # here: utils.auth imports the login page, which imports this
+        login_form = self.page.locator(LOGIN_FIELD)
+        for attempt in (1, 2):
+            self.page.goto(url)
+            ready.or_(login_form).first.wait_for(state=state, timeout=timeout)
+            if "/login" not in self.page.url and not login_form.count():
+                return
+            if attempt == 2:
+                raise AssertionError(f"still on the login screen after logging in again ({self.page.url})")
+            auth.recover_session(self.page)
 
     def wait_for_app_ready(self) -> None:
         """Wait until the SPA shell has painted (sidebar present) and network calmed."""
-        try:
-            self.page.wait_for_selector("aside, .ant-menu, [class*='sidebar']", timeout=settings.default_timeout)
+        try:   # the login form too: on /login there is no sidebar and waiting for one would only burn the timeout
+            self.page.locator("aside, .ant-menu, [class*='sidebar']").or_(
+                self.page.locator(LOGIN_FIELD)).first.wait_for(timeout=settings.default_timeout)
         except Exception:
             self.log.warning("app shell selector not found within timeout on %s", self.page.url)
         try:
@@ -209,12 +235,18 @@ class BasePage:
         loc.first.press_sequentially(str(value), delay=delay)
 
     # ---------------------------------------------------------------- reads
+    # a trial pharmacy shows "Your trial ends in N days. Renew" as a page-wide role=alert banner: it is not a toast
+    TOAST = ".ant-message-notice, .ant-notification-notice, [role='alert']"
+    TRIAL_BANNER = re.compile(r"trial ends in|trial has ended", re.I)
+
+    def _toasts(self) -> Locator:
+        return self.page.locator(self.TOAST).filter(has_not_text=self.TRIAL_BANNER)
+
     def toast_messages(self) -> list[str]:
-        sel = ".ant-message-notice, .ant-notification-notice, [role='alert']"
-        return [t.strip() for t in self.page.locator(sel).all_inner_texts() if t.strip()]
+        return [t.strip() for t in self._toasts().all_inner_texts() if t.strip()]
 
     def wait_for_toast(self, contains: str = "", timeout: int = 8_000) -> str:
-        loc = self.page.locator(".ant-message-notice, .ant-notification-notice, [role='alert']")
+        loc = self._toasts()
         loc.first.wait_for(state="visible", timeout=timeout)
         text = loc.first.inner_text().strip()
         if contains:

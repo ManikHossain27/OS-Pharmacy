@@ -39,7 +39,7 @@ class TestNonFunctional:
             p = ctx.new_page()
             p.goto(settings.base_url + "sale")
             p.wait_for_url("**/login*", timeout=60_000)
-            assert ctx.request.get(API + "customers/598?page=0&size=1").status == 401
+            assert ctx.request.get(API + f"customers/{settings.pharmacy_id}?page=0&size=1").status == 401
         finally:
             ctx.close()
 

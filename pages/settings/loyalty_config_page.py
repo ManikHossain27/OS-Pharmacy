@@ -28,8 +28,7 @@ class LoyaltyConfigPage(BasePage):
 
     @allure.step("Open Loyalty Config")
     def open(self, route: str | None = None) -> "LoyaltyConfigPage":
-        self.page.goto(self.ROUTE)
-        self.inputs.nth(3).wait_for(state="visible", timeout=120_000)
+        self.goto_ready(self.ROUTE, self.inputs.nth(3), state="visible", timeout=120_000)
         for _ in range(40):                         # stored values arrive after the form renders
             if self.inputs.nth(0).input_value().strip():
                 break
