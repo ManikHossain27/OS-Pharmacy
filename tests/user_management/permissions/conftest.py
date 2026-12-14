@@ -21,7 +21,8 @@ from tests.user_management.conftest import (  # noqa: F401
     context, page, pharmacy, roles, run_tag, users)
 from utils.staff_users import StaffUser, selected_staff_user
 
-STAFF_ROLE = os.getenv("QA_STAFF_ROLE", "QA Limited Staff")      # the role the staff user normally holds; tests put it back
+# B-1 (602) has no 'QA Limited Staff' role: its staff user John Doe is a Pharmacist (User List, 2026-12-01)
+STAFF_ROLE = os.getenv("QA_STAFF_ROLE", "Pharmacist" if os.getenv("QA_STAFF_LABEL") == "b1" else "QA Limited Staff")      # the role the staff user normally holds; tests put it back
 
 
 @pytest.fixture(scope="session")
@@ -99,5 +100,6 @@ def assign(page, roles, users, qa_name, staff_name):
         owner_users = UserListPage(page).open()
         if STAFF_ROLE not in owner_users.row_text(staff_name):
             owner_users.assign_role(staff_name, STAFF_ROLE)
-    except Exception:
-        pass
+    except Exception as e:
+        import warnings
+        warnings.warn(f"STAFF ROLE NOT RESTORED: {staff_name} should be {STAFF_ROLE!r}: {str(e)[:200]}")

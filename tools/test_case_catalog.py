@@ -3269,6 +3269,13 @@ except ImportError:  # run as a script from tools/
     from user_role_cases import load as _load_user_role_cases
 CASES.extend(_load_user_role_cases(TC))
 
+# Expired Products cases are parsed from docs/EXPIRED_PRODUCTS.md (single source).
+try:
+    from tools.expired_cases import load as _load_expired_cases
+except ImportError:  # run as a script from tools/
+    from expired_cases import load as _load_expired_cases
+CASES.extend(_load_expired_cases(TC))
+
 
 # ===========================================================================
 def all_rows() -> list[dict]:
