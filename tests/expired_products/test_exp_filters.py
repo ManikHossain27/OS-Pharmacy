@@ -35,6 +35,12 @@ class TestFilters:
         rows = xp.open("size=100").search({"generic": g, "strength": "10 MG", "type": "tablet"}[field]).data()
         assert (same_generic if field == "generic" else {BETA, GAMMA}) <= {r.product for r in rows}
 
+    @allure.story("TC-EXP-048: search finds a batch number (owner, 2026-12-14)")
+    @allure.issue("BUG-EXP-016")
+    def test_search_batch(self, xp, stock):
+        no = stock.beta[3]
+        assert {r.batch for r in xp.open("size=100").search(no).data()} == {no}, f"searching batch {no} does not find it"
+
     @allure.story("TC-EXP-033: '%' in the search does not break the page")
     @allure.issue("BUG-SEARCH-001")
     def test_search_percent(self, page, xp, stock):

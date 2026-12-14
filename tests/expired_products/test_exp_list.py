@@ -19,7 +19,12 @@ def _query(key):
 
 
 def _expected(key):
-    return {o for o in LADDER if o is not None and (o <= 0 if key == "expired" else 0 < o <= int(key))}
+    """The batch that expires today (offset 0) has its own case, TC-EXP-096."""
+    return {o for o in LADDER if o is not None and (o < 0 if key == "expired" else 0 < o <= int(key))}
+
+
+def _offsets(stock, batches) -> set[int]:
+    return {o for o, no in stock.ladder.items() if no in batches and o != 0}
 
 
 @allure.epic("Expired Products")
@@ -41,7 +46,7 @@ class TestList:
     @pytest.mark.parametrize("key", list(BUCKETS))
     def test_bucket_limits(self, ep, stock, key):
         listed = {r["batchNo"] for r in ep.rows(**_query(key))}
-        got = {o for o, no in stock.ladder.items() if no in listed}
+        got = _offsets(stock, listed)
         assert got == _expected(key), f"missing {_expected(key) - got}, extra {got - _expected(key)}"
 
     @allure.story("TC-EXP-003: the chips show the same batches on the screen")
@@ -49,7 +54,7 @@ class TestList:
     def test_chip_rows(self, xp, stock, key):
         xp.open("size=100").choose(CHIP[key])
         shown = {r.batch for r in xp.data()}
-        assert {o for o, no in stock.ladder.items() if no in shown} == _expected(key)
+        assert _offsets(stock, shown) == _expected(key)
         assert xp.selected_chips() == [CHIP[key]]
 
     @allure.story("TC-EXP-004: tiles and chips equal the sum of the listed batches (batches, pieces, cost)")
@@ -120,7 +125,7 @@ class TestList:
     def test_within(self, xp, stock, days):
         xp.open("size=100").within(days)
         shown = {r.batch for r in xp.data()}
-        assert {o for o, n in stock.ladder.items() if n in shown} == {o for o in LADDER if o is not None and 0 < o <= days}
+        assert _offsets(stock, shown) == {o for o in LADDER if o is not None and 0 < o <= days}
         assert xp.days_box.input_value() == str(days)
 
     @allure.story("TC-EXP-014: typing 7, 14 or 30 lights the chip; clearing the box goes back to Expired")
@@ -208,6 +213,14 @@ class TestList:
             pytest.skip("too close to midnight")
         no = fresh(0, expiry=late)
         assert no not in {r["batchNo"] for r in ep.rows(expired=True)} and no in {r["batchNo"] for r in ep.rows(expired=False, days=1)}
+
+    @allure.story("TC-EXP-096: a batch that expires today is valid for the whole day: not in Expired, but in the 1 week range (owner, 2026-12-14)")
+    @allure.issue("BUG-EXP-015")
+    def test_expires_today(self, ep, stock):
+        no = stock.ladder[0]
+        expired = no in {r["batchNo"] for r in ep.rows(expired=True)}
+        soon = no in {r["batchNo"] for r in ep.rows(expired=False, days=7)}
+        assert (expired, soon) == (False, True), f"listed as expired: {expired}; in the 1 week range: {soon}"
 
     @allure.story("TC-EXP-021: the empty state shows when a bucket has no batch")
     def test_empty_state(self, xp, stock):
