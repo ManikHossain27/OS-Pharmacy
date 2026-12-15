@@ -15,6 +15,8 @@ from pages.sale.customer_page import unique_phone
 from tests.sale.conftest import PRODUCT
 from tests.sale.helpers import term
 from tests.sale.reconcile import make_sale
+from pages.sale.sale_edit_history_page import history
+from pages.sale.sale_edit_page import SaleApi
 
 pytestmark = [pytest.mark.sale, pytest.mark.regression]
 
@@ -83,12 +85,21 @@ class TestSaleRecordActions:
                   for i in range(controls.count())]
         assert not [l for l in labels if re.search(r"edit|delete|remove|trash", l)], labels
 
-    @allure.story("TC-SALE-NF-04: an edited sale leaves an audit entry with what changed")
-    def test_audit_trail_after_edit(self, sale, checkout, sale_record, default_config):
-        make_sale(sale, checkout, qty=2, price=50)
+    @allure.story("TC-SALE-NF-04: an edited sale leaves an audit entry with who (the signed-in user), when (the time of the edit) and what "
+                  "changed (Field / From / To)")
+    def test_audit_trail_after_edit(self, page, sale, checkout, sale_record, default_config):
+        pk = make_sale(sale, checkout, qty=2, price=50)["id"]
+        t0 = time.time() * 1000
         sale_record.open().edit_first_line_qty(0, 1)
+        t1 = time.time() * 1000
         sale_record.open()
         text = _history_text(sale_record)
-        assert re.search(r"Total Changes [1-9]", text), text[:300]
+        assert re.search(r"Total Changes 1\b", text), text[:300]
+        entries = history(SaleApi(page), pk)
+        assert len(entries) == 1, entries
+        who, when, what = entries[0]["changedBy"], entries[0]["changedAt"], entries[0]["changes"]
+        assert (who.get("email") or "").lower() == settings.login_phone.lower() and who.get("name") and f"by {who['name']}" in text,             f"who: {who}, drawer {text[:200]!r}"
+        assert t0 - 300_000 <= when <= t1 + 300_000, f"when: {when} outside {t0:.0f}..{t1:.0f}"
+        assert what and all(c.get("fieldName") for c in what) and any(c["fieldName"] == "Product 1" for c in what), f"what: {what}"
 
 

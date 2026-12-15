@@ -73,8 +73,8 @@ class TestDoubleSubmit:
         sent = customers.confirm_add_double_click()
         assert sent == 1, f"{sent} create requests for one double click (the second is rejected as a duplicate phone)"
 
-    @allure.story("BUG-SALE-057: double-clicking Complete Sale Return sends one return request")
-    @allure.issue("BUG-SALE-057")
+    @allure.story("BUG-SALE-125: double-clicking Complete Sale Return sends one return request")
+    @allure.issue("BUG-SALE-125")
     def test_return_double_click_sends_one_request(self, sale, checkout, sale_record, sale_return, default_config):
         _sell(sale, checkout, 2)
         sale_return.open_from_record(sale_record.open(), 0)

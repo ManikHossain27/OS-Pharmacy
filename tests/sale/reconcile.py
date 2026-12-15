@@ -178,6 +178,8 @@ def make_sale(sale, checkout, qty: int = 2, price=50, customer: str | None = Non
     sale.go_to_checkout()
     if customer:
         checkout.choose_customer(customer)
+    if paid is None and price is not None and not settle:
+        paid = qty * price                       # type it: the pre-filled amount is not sent when Complete Sale is clicked at once (BUG-SALE-083)
     if paid is not None:
         checkout.set_paid(paid)
     if settle:

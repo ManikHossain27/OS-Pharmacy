@@ -18,6 +18,8 @@ DATA = "Products 'QA EXP ALPHA' (no generic), 'QA EXP BETA' and 'QA EXP GAMMA' (
 
 def _feature(tid: str) -> str:
     n = int(tid.rsplit("-", 1)[1])
+    if 98 <= n <= 108:
+        return "Return to supplier"
     if n in (48, 95, 96, 97):                                # added later, out of the number ranges below
         return {48: "Search and filters", 95: "Integration", 96: "List and buckets", 97: "Integration"}[n]
     for last, name in ((24, "List and buckets"), (26, "Security"), (29, "List and buckets"), (42, "Search and filters"), (49, "Paging"),

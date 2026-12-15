@@ -3269,6 +3269,13 @@ except ImportError:  # run as a script from tools/
     from user_role_cases import load as _load_user_role_cases
 CASES.extend(_load_user_role_cases(TC))
 
+# Customization cases (all six lists) are parsed from docs/CUSTOMIZATION.md (single source).
+try:
+    from tools.customization_cases import load as _load_customization_cases
+except ImportError:  # run as a script from tools/
+    from customization_cases import load as _load_customization_cases
+CASES.extend(_load_customization_cases(TC))
+
 # Expired Products cases are parsed from docs/EXPIRED_PRODUCTS.md (single source).
 try:
     from tools.expired_cases import load as _load_expired_cases

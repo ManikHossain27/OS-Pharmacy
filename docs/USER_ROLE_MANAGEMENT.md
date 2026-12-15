@@ -189,6 +189,7 @@ Columns: ID | Scenario | Steps | Expected | Pri | Status | Actual | Bug | Remark
   (`QA_STAFF_LABEL`, default the first; file `playwright/.auth/staff_<label>_state.json`). When the session is missing or has expired the `staff`
   fixture signs the user in again through `LoginPage.login` (the project's single login routine, also used for the Owner) and saves the new
   session, so a long run survives the one-hour token life.
+* **Staff user per pharmacy (checked 2026-12-02 through GET users/pharmacy/{id}):** Manik Pharma B-1 (602) has ONE staff user, **John Doe** (label `b1`, phone 01521503624, type Pharmacist, active). Run the B-1 role tests with `QA_STAFF_LABEL=b1`; the password is in `test_data/staff_users.json` (git-ignored - it is deliberately not copied into this tracked document). The default first entry, `qa1` User manik, is NOT a user of B-1, so every role test that assigns a role stops at `assign_role` without `QA_STAFF_LABEL=b1`. `b2` (Rahmana Begum, 01521503623) is listed for B-2 (not checked). The role tests change John Doe's role while they run; the `assign` fixture puts him back afterwards.
 * `QA_STAFF_ROLE` (default `QA Limited Staff`) is the role the staff user normally holds; the end-to-end tests assign temporary roles to the user
   and always put this one back.
 * `tools/capture_login_state.py <file>` remains for signing in by hand (a person types the credentials); `AUTH_STATE_STAFF=<file>` points a run at that

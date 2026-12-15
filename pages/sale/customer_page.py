@@ -241,11 +241,30 @@ class CustomerPage(BasePage):
         if ptype:
             self.page.locator("[role=dialog]").last.get_by_text(ptype, exact=True).click()
             self.page.wait_for_timeout(500)
-        self.page.locator("[role=dialog] input[placeholder='0']").last.fill(str(amount))
-        self.page.locator("[role=dialog] .ant-select").last.click()
-        self.page.locator(".ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option") \
-            .filter(has_text=method).first.click()
-        self.page.wait_for_timeout(400)
+        drawer = self.page.locator("[role=dialog]:visible").last
+        drawer.locator("input[placeholder='0']").last.fill(str(amount))
+        self.page.wait_for_timeout(800)                                   # 'After this payment' re-renders the drawer
+        # Payment Method has no default and is a searchable select (2026-12-01): clicking an option while the drawer re-renders
+        # misses it, so the method is typed into the select's search box and chosen with Enter.
+        select = drawer.locator(".ant-select").last
+        option = self.page.locator(".ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option").filter(
+            has=self.page.locator(".ant-select-item-option-content", has_text=re.compile(rf"^\s*{re.escape(method)}\s*$", re.I)))
+        chosen = ""
+        for _ in range(3):                                                # typing filters the list; the filtered option is clicked
+            select.click()
+            select.locator("input").first.fill(method)
+            self.page.wait_for_timeout(600)
+            try:
+                option.first.click(timeout=4_000)
+            except Exception:
+                self.page.keyboard.press("Enter")
+            self.page.wait_for_timeout(700)
+            chosen = select.inner_text().strip().upper()
+            if chosen == method.upper():
+                break
+            self.page.keyboard.press("Escape")
+            self.page.wait_for_timeout(400)
+        assert chosen == method.upper(), f"Payment Method shows {chosen!r} after choosing {method}"
         return self
 
     def confirm_payment_double_click(self) -> list[int]:

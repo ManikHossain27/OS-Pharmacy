@@ -101,8 +101,8 @@ class RT:
         return [{"paymentMethod": {"id": self.method_id(m)}, "amount": a} for m, a in pairs if a]
 
     def sell(self, lines=(("TEST PRODUCT", 2, 50),), customer: int | None = None, paid=None, method="CASH", settle=None, disc_tk=0,
-             commission=0, mode="RETAIL", pays=None) -> dict:
-        """``pays``: several (method, amount) pairs instead of ``method`` / ``paid``."""
+             commission=0, mode="RETAIL", pays=None, vat=0) -> dict:
+        """``pays``: several (method, amount) pairs instead of ``method`` / ``paid``. ``vat``: VAT % (no screen sets it, the server takes it); give ``paid`` with it."""
         items = [self._line(*ln) | {"id": None, "lineId": f"qa-{i}", "typedFields": ["qty", "retailPrice"]} for i, ln in enumerate(lines)]
         gross = sum(ln[1] * ln[2] for ln in lines)
         paid = gross - disc_tk if paid is None else paid
@@ -110,15 +110,17 @@ class RT:
                 "discountType": self.tk_type() if disc_tk else "PERCENTAGE", "discountValue": disc_tk, "cardCommissionPercent": commission,
                 "payments": self.pays(*(pays or [(method, paid)])), "cashReceived": False, "cashReceivedAmount": 0, "note": "QA return", "items": items,
                 "settlementType": settle, "otpCode": "", "isRedeemPoints": False, "redeemedPoints": 0}
+        if vat:
+            body["vatPercent"] = vat
         st, data = self.call("POST", f"sales/create/{PID}", body)
         assert st < 300, f"set-up sale failed: {st} {str(data)[:300]}"
         return self.sale(data["id"])
 
-    def ret(self, sale: dict, qtys, refunds=(), payments=(), exchange=(), disc_tk=0, note="", ids=None) -> tuple[int, dict]:
+    def ret(self, sale: dict, qtys, refunds=(), payments=(), exchange=(), disc_tk=0, note="", ids=None, commission=0) -> tuple[int, dict]:
         """``qtys``: pieces per sold line (0 skips). ``refunds`` / ``payments``: (method, amount) pairs. ``exchange``: _line tuples."""
         ids = ids or [i["id"] for i in sale["items"]]
         body = {"items": [{"saleItemId": i, "quantity": q} for i, q in zip(ids, qtys) if q], "exchangeItems": [self._line(*x) for x in exchange],
-                "discountType": self.tk_type() if disc_tk else "PERCENTAGE", "discountValue": disc_tk, "cardCommissionPercent": 0,
+                "discountType": self.tk_type() if disc_tk else "PERCENTAGE", "discountValue": disc_tk, "cardCommissionPercent": commission,
                 "payments": self.pays(*payments), "refunds": self.pays(*refunds), "note": note}
         return self.call("POST", f"sales/return/{sale['id']}/{PID}", body)
 

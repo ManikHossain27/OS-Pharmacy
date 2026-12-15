@@ -95,14 +95,21 @@ class Settings:
             d.mkdir(parents=True, exist_ok=True)
 
 
+def _worker_env(name: str, default: str) -> str:
+    """Under pytest-xdist each worker may use its own pharmacy: PHARMACY_NAME_GW1 / PHARMACY_ID_GW1 for worker gw1, and so on.
+    Without a per-worker value (or outside xdist) the plain PHARMACY_NAME / PHARMACY_ID is used."""
+    worker = os.getenv("PYTEST_XDIST_WORKER", "").upper()
+    return os.getenv(f"{name}_{worker}") if worker and os.getenv(f"{name}_{worker}") else os.getenv(name, default)
+
+
 def _build() -> Settings:
     env = get_environment(os.getenv("TEST_ENV", "staging"))
     s = Settings(
         env=env,
         login_phone=os.getenv("LOGIN_PHONE", ""),
         login_password=os.getenv("LOGIN_PASSWORD", ""),
-        pharmacy_name=os.getenv("PHARMACY_NAME", "Manik Pharma B-1"),
-        pharmacy_id=os.getenv("PHARMACY_ID", "602"),
+        pharmacy_name=_worker_env("PHARMACY_NAME", "Manik Pharma B-1"),
+        pharmacy_id=_worker_env("PHARMACY_ID", "602"),
         headless=_bool("HEADLESS", True),
         browser=os.getenv("BROWSER", "chromium").strip().lower(),
         slow_mo=_int("SLOW_MO", 0),

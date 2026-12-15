@@ -82,14 +82,17 @@ def _text(checkout) -> str:
 @allure.feature("Checkout")
 class TestCheckoutScreen:
 
-    @allure.story("TC-SALE-CK-01: the checkout summary shows items, total, discount, round off, final price, paid and due")
+    @allure.story("TC-SALE-CK-01: the checkout summary shows items, total, final price, paid and due; General Discount and Round Off "
+                  "are hidden while 0 (product-owner answer 15)")
     def test_summary_labels(self, sale, checkout):
         _to_checkout(sale)
         text = _text(checkout)
-        for label in ("Total Items", "Total Price", "General Discount", "Round Off", "Final Price", "Total Paid", "Due"):
+        for label in ("Total Items", "Total Price", "Final Price", "Total Paid", "Due"):
             assert label in text, f"{label!r} missing from the summary"
         summary = checkout.summary()
         assert summary["Total Price"] == pytest.approx(100.0) and summary["Final Price"] == pytest.approx(100.0)
+        for row in ("General Discount", "Discount Amount", "Round Off"):            # optional rows: hidden, or shown only with a value
+            assert summary.get(row, 0) == pytest.approx(0.0), f"{row} is {summary.get(row)} on a Tk 100 bill with no discount"
 
     @allure.story("TC-SALE-CK-15: the paid amount keeps two decimals and Paid + Due always equals the bill; a negative or 1e9 amount is refused")
     @allure.issue("BUG-SALE-024")

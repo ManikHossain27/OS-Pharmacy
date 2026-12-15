@@ -88,14 +88,13 @@ class TestIntegration:
         assert sum(r["availableQuantity"] for r in ep.rows(expired=True, searchKey=BETA)) == ep.find_product(BETA)["expiredQuantity"]
         assert _card(page, "Expired") == want
 
-    @allure.story("TC-EXP-086: the My Products 'Expiring' card names the days set in Product Config (owner, 2026-12-14)")
-    @allure.issue("BUG-EXP-012")
+    @allure.story("TC-EXP-086: the My Products card keeps its label 'Expiring ≤90d' whatever Product Config says (owner, 2026-12-15)")
     def test_my_products_label(self, page, stock, product_config):
         assert product_config(30)[0] < 300
         page.goto("/my-products", wait_until="domcontentloaded")
         page.get_by_text(re.compile(r"^Expiring ≤")).first.wait_for(timeout=120_000)
         label = page.get_by_text(re.compile(r"^Expiring ≤")).first.inner_text().strip()
-        assert label == "Expiring ≤30d", f"the setting is 30 days, the card is called {label!r}"
+        assert label == "Expiring ≤90d", f"the setting is 30 days, the card is called {label!r}"
 
     @allure.story("TC-EXP-087: Product Config > Expired Notification Days drives the Dashboard 'Expiring Soon' count, not this page")
     def test_notification_days(self, ep, stock, product_config):

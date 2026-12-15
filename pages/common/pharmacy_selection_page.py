@@ -37,23 +37,32 @@ class PharmacySelectionPage(BasePage):
                 self.log.warning("pharmacy picker content not visible within timeout on %s", self.page.url)
         return self
 
+    def _exact_name(self, name: str):
+        """An element whose whole text is ``name``: the card's title. A plain ``has_text`` is a substring match, so
+        "Manik Pharma" would also pick "Manik Pharma B-1" / "Manik Pharma B-2"."""
+        return self.page.get_by_text(name, exact=True)
+
+    def _matching_cards(self, name: str):
+        return self.cards.filter(has=self._exact_name(name))
+
+    def _matching_buttons(self, name: str):
+        # this build renders each pharmacy as a <button> (no .pharmacy-card class)
+        return self.page.get_by_role("button").filter(has=self._exact_name(name))
+
     def card_for(self, name: str):
-        card = self.cards.filter(has_text=name).first
+        card = self._matching_cards(name).first
         if card.count():
             return card
-        # this build renders each pharmacy as a <button> (no .pharmacy-card class)
-        return self.page.get_by_role("button", name=name).first
+        return self._matching_buttons(name).first
 
     def has_pharmacy(self, name: str, timeout: int = 10_000) -> bool:
-        """Is a pharmacy card with this name present in the picker?  ``False``
+        """Is a pharmacy card with exactly this name present in the picker?  ``False``
         when the list is degraded (BUG-API-001 truncates it)."""
         try:
-            self.page.get_by_role("button").filter(has_text=name).first.wait_for(
-                state="visible", timeout=timeout
-            )
+            self._matching_buttons(name).first.wait_for(state="visible", timeout=timeout)
             return True
         except Exception:
-            return self.cards.filter(has_text=name).count() > 0
+            return self._matching_cards(name).count() > 0
 
     def names(self) -> list[str]:
         return [c.locator(".pharmacy-card-identity span, .ant-typography").first.inner_text().strip()

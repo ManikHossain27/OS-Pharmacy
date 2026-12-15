@@ -228,11 +228,14 @@ class RolesPage(BasePage):
         return self
 
     _CELL_JS = """(el, [label, idx, click]) => {
-        const sp = [...el.querySelectorAll('span')].find(x => x.innerText && x.innerText.trim() === label);
+        // a group heading (spanning the whole grid) can carry the same text as its first row ("Sale Return" > "Sale Return"): use the row
+        const rowBoxes = sp => { let n = sp.parentElement.nextElementSibling; const cells = [];
+            for (let i = 0; i < 4 && n; i++) { cells.push(n); n = n.nextElementSibling; }
+            return cells.map(c => c.querySelector('input[type=checkbox]')); };
+        const spans = [...el.querySelectorAll('span')].filter(x => x.innerText && x.innerText.trim() === label);
+        const sp = [...spans].reverse().find(s => rowBoxes(s).some(Boolean));     // the row comes after its heading
         if (!sp) return 'missing';
-        let n = sp.parentElement.nextElementSibling; const cells = [];
-        for (let i = 0; i < 4 && n; i++) { cells.push(n); n = n.nextElementSibling; }
-        const boxes = cells.map(c => c.querySelector('input[type=checkbox]'));
+        const boxes = rowBoxes(sp);
         if (click && boxes[idx]) boxes[idx].click();
         return boxes.map(b => b ? b.checked : null); }"""
 

@@ -82,3 +82,34 @@ class TestCheckoutEdgeCases:
         summary = checkout.summary()
         assert summary["Final Price"] >= 0, summary
         assert summary["Final Price"] == want.final_price, f"expected Final {want.final_price:g}; checkout {summary}"
+
+    @allure.story("TC-SALE-CK-47: a fractional line discount is rounded to the paisa (half up) before the line total; Final Price is the "
+                  "rounded line totals rounded to the taka, the difference shown as Round Off")
+    @pytest.mark.parametrize("qty, pct", [(3, 3.33), (7, 1.11), (1, 0.99)], ids=["4.995", "3.885", "0.495"])
+    def test_line_discount_rounded_to_paisa(self, sale, checkout, qty, pct):
+        from decimal import ROUND_HALF_UP, Decimal
+        gross = Decimal(qty * 50)
+        disc = (gross * Decimal(str(pct)) / 100).quantize(Decimal("0.01"), ROUND_HALF_UP)          # e.g. 4.995 -> 5.00
+        net = gross - disc
+        final = net.quantize(Decimal("1"), ROUND_HALF_UP)
+        sale.open()
+        sale.clear_cart()
+        sale.add_line(term(PRODUCT), qty, price=50, discount_pct=pct, named=PRODUCT)
+        assert sale.cart_total() == pytest.approx(float(net), abs=0.001), f"cart Tk {sale.cart_total()}, expected {net}"
+        sale.go_to_checkout()
+        sale.page.wait_for_timeout(2_000)
+        s = checkout.summary()
+        assert s.get("Line Discount") == pytest.approx(float(disc), abs=0.001), f"Line Discount expected {disc}: {s}"
+        assert s["Final Price"] == pytest.approx(float(final)) and s.get("Round Off", 0.0) == pytest.approx(float(final - net), abs=0.001), \
+            f"Final {final}, Round Off {final - net} expected: {s}"
+
+    @allure.story("TC-SALE-PC-29: the cart shows the line discount percentage as typed (3.33 %, not '3%')")
+    @allure.issue("BUG-SALE-084")
+    def test_cart_shows_typed_discount_pct(self, sale):
+        import re
+        sale.open()
+        sale.clear_cart()
+        sale.add_line(term(PRODUCT), 3, price=50, discount_pct=3.33, named=PRODUCT)
+        row = re.sub(r"\s+", " ", sale.page.locator("main tbody tr.ant-table-row").first.inner_text())
+        shown = re.findall(r"(\d+(?:\.\d+)?)\s*%", row)
+        assert "3.33" in shown, f"the cart line shows {shown} % for a 3.33 % discount: {row}"
