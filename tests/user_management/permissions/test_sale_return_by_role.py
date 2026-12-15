@@ -76,3 +76,36 @@ class TestSaleReturnByRole:
         rt.cancel(x["id"])
         assert (a["acct CASH"] - b["acct CASH"], a["stock TEST PRODUCT"] - b["stock TEST PRODUCT"]) == (-50, 1)
         assert x["createdBy"]["name"] == staff_name, f"made by {x['createdBy']['name']!r}, expected {staff_name!r}"
+
+    @allure.story("TC-SALE-RN-358: the Owner and a staff user, each with an own login, return the whole sale (2 pcs, Tk 100) at the same moment: one "
+                  "return, Tk 100 refunded, stock +2 (3 rounds)")
+    def test_two_real_users(self, page, roles, assign, staff):
+        from pages.sale.sale_edit_page import API
+        from tests.sale.returns.rt import RT, attach
+        page.goto("/sale-return-record", wait_until="domcontentloaded", timeout=90_000)
+        page.wait_for_timeout(4_000)
+        rt = RT(page)
+        sales = [rt.sell() for _ in range(3)]
+        roles.open()                                               # RT left the Roles page that `assign` works on
+        _apply(assign, staff, {"Sale Return": ["VIEW", "CREATE"]}, "rn-both")
+        _alive(staff)
+        page.goto("/sale-return-record", wait_until="domcontentloaded", timeout=90_000)
+        page.wait_for_timeout(4_000)
+        start = """([u, h, b, at]) => { window.__r = new Promise(ok => setTimeout(async () => { const r = await fetch(u, {method: 'POST', headers: h,
+                   credentials: 'include', body: JSON.stringify(b)}); ok([r.status, (await r.text()).slice(0, 400)]); }, at - Date.now())); }"""
+        bad = []
+        for n, s in enumerate(sales, 1):
+            b = rt.snap()
+            body = {"items": [{"saleItemId": s["items"][0]["id"], "quantity": 2}], "exchangeItems": [], "discountType": "PERCENTAGE",
+                    "discountValue": 0, "cardCommissionPercent": 0, "payments": [], "refunds": rt.pays(("CASH", 100)), "note": "QA two users"}
+            url, at = f"{API}sales/return/{s['id']}/{PID}", page.evaluate("Date.now() + 2500")       # both browsers fire at this moment
+            page.evaluate(start, [url, {**rt.api.auth, "Content-Type": "application/json"}, body, at])
+            staff.page.evaluate(start, [url, {"authorization": staff.auth, "Content-Type": "application/json"}, body, at])
+            res = [page.evaluate("window.__r"), staff.page.evaluate("window.__r")]
+            a = rt.snap()
+            attach(f"round {n}", {"owner": res[0], "staff": res[1]})
+            assert 401 not in (res[0][0], res[1][0]), f"set-up: a login was not accepted: {res}"
+            got = (sum(r[0] < 300 for r in res), a["acct CASH"] - b["acct CASH"], a["stock TEST PRODUCT"] - b["stock TEST PRODUCT"])
+            if got != (1, -100, 2):
+                bad.append(f"round {n}: (accepted, CASH, stock) {got}, answers {[r[0] for r in res]}")
+        assert not bad, "; ".join(bad)

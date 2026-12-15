@@ -30,7 +30,10 @@ def refused(res, why: str) -> None:
 
 
 def shot(page, name: str) -> None:
-    allure.attach(page.screenshot(), name, allure.attachment_type.PNG)
+    try:
+        allure.attach(page.screenshot(timeout=15_000), name, allure.attachment_type.PNG)
+    except Exception as e:                                        # evidence only: a slow screenshot must not decide the result
+        allure.attach(str(e)[:300], f"{name} (no screenshot)", allure.attachment_type.TEXT)
 
 
 @allure.epic("Sale")

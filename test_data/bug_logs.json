@@ -4743,7 +4743,7 @@
     "Evidence": "reports/allure-rn-full (test_complete_double_click)",
     "Related Test Case": "TC-SALE-RN-021",
     "Status": "Open",
-    "Remarks": "Split from BUG-SALE-057 on 2026-12-15 at the product owner's request."
+    "Remarks": "Split from BUG-SALE-057 on 2026-12-15 at the product owner's request. 2026-12-15 (B-2, TC-SALE-RN-357): holding Enter on Complete Sale Return also makes two returns (Tk 100 out, stock +2 for one Tk 50 piece), 2 of 2 runs."
   },
   {
     "Bug ID": "BUG-SALE-126",
@@ -4786,6 +4786,27 @@
     "Related Test Case": "TC-SALE-RN-337",
     "Status": "Open",
     "Remarks": "Read from the report API that the Dashboard card uses. The revenue and share in the same card come from the same figures; the owner was asked about the quantity only."
+  },
+  {
+    "Bug ID": "BUG-SALE-128",
+    "Title": "The Cash balance is wrong when two returns are saved at the same moment",
+    "Module": "Sale",
+    "Feature": "Sale Return > payment account balance",
+    "Description": "When two returns that refund from the same account are saved at the same moment, the account balance takes only one of the refunds. Both returns are saved and the stock is right. The Cash Closer shows the full change, so it no longer agrees with the Cash balance. The same happens when two returns are cancelled at the same moment.",
+    "Preconditions": "Separate Cashier OFF; two different sales paid in CASH, each with returnable pieces.",
+    "Steps to Reproduce": "1. Make sale A (2 x Tk 50) and sale B (2 x Tk 50), paid CASH. Note the CASH balance. 2. At the same moment send the return of 1 pc of A (refund Tk 50) and the return of 2 pcs of B (refund Tk 100) - two sellers clicking Complete Sale Return together; the test sends both requests at once. 3. Read the CASH balance, the Cash Closer and the stock.",
+    "Test Data": "TEST PRODUCT, two sales of 2 x Tk 50, refunds Tk 50 and Tk 100",
+    "Expected Result": "CASH balance -150, the same change as the Cash Closer. Cancelling both together: +150.",
+    "Actual Result": "Both returns answer 201, stock +3, Cash Closer -150, but the CASH balance changes by -100 (once -50). Still wrong 15 seconds later. Cancelling two returns together: +50 or +100. The same two returns one after the other: -150, correct.",
+    "Severity": "High",
+    "Priority": "High",
+    "Reproducibility": "Returns: 7 of 8 tries; cancellations: 4 of 4 tries, 2026-12-15. Needs two requests at the same moment.",
+    "Environment": "Staging pms-sql-portal.ems24.co, Manik Pharma B-2 (604)",
+    "Browser": "Chromium (Playwright, headed)",
+    "Evidence": "reports/allure-rn-together, reports/allure-rn-together2 (test_two_sales, test_two_cancels)",
+    "Related Test Case": "TC-SALE-RN-345, TC-SALE-RN-359",
+    "Status": "Open",
+    "Remarks": "Likely cause, to be confirmed by the developers: both requests read the old balance and the last one saved overwrites the other. Sent from one Owner login, not from two users. A return with a new sale (5 tries) and two new sales (2 tries) at the same moment were correct; that does not prove they are safe. The CASH balance of Manik Pharma B-2 no longer matches its records because of these tests."
   },
   {
     "Bug ID": "BUG-EXP-001",
