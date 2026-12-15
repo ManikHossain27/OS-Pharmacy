@@ -72,6 +72,16 @@ class TestIntegration:
             assert ep.call("PUT", f"sales/cancel/{sale['id']}/{PID}", {})[0] < 300
         assert _row(ep, near, expired=False, days=7)["availableQuantity"] == 3, "the cancelled sale did not give the pieces back"
 
+    @allure.story("TC-EXP-097: a batch is still sold on its expiry date, before later batches (owner, 2026-12-14)")
+    def test_sale_on_expiry_date(self, ep, stock, fresh):
+        today, later = fresh(0, GAMMA, boxes=3, cost=10), fresh(200, GAMMA, boxes=3, cost=10)
+        sale = ep.sell(lines=((GAMMA, 2, 500),))
+        try:
+            left = {"today": ep.batch(GAMMA, today)["availableQuantity"], "later": ep.batch(GAMMA, later)["availableQuantity"]}
+            assert left == {"today": 1, "later": 3}, f"2 pieces sold; left of 3 each: {left}"
+        finally:
+            assert ep.call("PUT", f"sales/cancel/{sale['id']}/{PID}", {})[0] < 300
+
     @allure.story("TC-EXP-085: My Products shows the same expired pieces")
     def test_my_products_expired(self, ep, page, stock):
         want = ep.summary()["expired"]["quantity"]

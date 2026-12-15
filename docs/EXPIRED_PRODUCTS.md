@@ -1,9 +1,9 @@
 # Expired Products - test cases
 
-Screen: **Expired Products** (`/expired-products`). Run 2026-12-14 on staging, mainly in Manik Pharma B-1 (602), as Owner. The tables in section 3 are the single source
+Screen: **Expired Products** (`/expired-products`). Run 2026-12-14 and 2026-12-15 on staging, mainly in Manik Pharma B-1 (602), as Owner. The tables in section 3 are the single source
 for the Excel report (`tools/expired_cases.py` reads them).
 
-**Result: 66 pass, 20 fail, 1 not run, of 87 cases.** 16 bugs logged (BUG-EXP-*).
+**Result: 66 pass, 21 fail, 1 not run, of 88 cases.** 17 bugs logged (BUG-EXP-*).
 
 ## 1. How the screen works (seen on the site)
 
@@ -53,7 +53,7 @@ The run buys its own batches of 'QA EXP ...' products and cancels or writes them
 | TC-EXP-027 | typing 365 again over 365 keeps 365 | Set 365, type 365 over it | Stays 365 | P2 | Fail | 366 -> 36, 500 -> 50, 1000 -> 100, 365 over 365 -> 36. The list silently shows the shorter window, so batches that expire later are missed. | BUG-EXP-004 |  |
 | TC-EXP-028 | while another bucket loads, the old rows are not shown as if they belonged to it | Switch the range while the answer is slow | Loading sign, or old rows removed | P2 | Fail | '≤ 1 week' is lit over 34 expired rows; no loading sign. | BUG-EXP-013 |  |
 | TC-EXP-029 | after a failed load the page does not go on to say 0 and 'No expired products found' | Let the load fail and wait for the message to close | The page does not claim there is no expired stock | P2 | Fail | 'Expired (0) 0 batches Tk 0.00' and 'No expired products found'. | BUG-EXP-014 |  |
-| TC-EXP-096 | a batch that expires today is valid for the whole day: not in Expired, but in the 1 week range (owner, 2026-12-14) | Buy a batch that expires today; read Expired and 1 week | Not in Expired; in 1 week until the end of the day | P1 | Fail | The batch is in Expired with the label 'Expired 0d ago' and in none of the other ranges. Tiles and badge count it as expired. | BUG-EXP-015 | Shown by the earlier runs of TC-EXP-002; the new test has not been run yet |
+| TC-EXP-096 | a batch that expires today is valid for the whole day: not in Expired, but in the 1 week range (owner, 2026-12-14) | Buy a batch that expires today; read Expired and 1 week | Not in Expired; in 1 week until the end of the day | P1 | Fail | The batch is in Expired with the label 'Expired 0d ago' and in none of the other ranges. Tiles and badge count it as expired. | BUG-EXP-015 |  |
 
 ### 3.2 Search and filters
 
@@ -72,7 +72,7 @@ The run buys its own batches of 'QA EXP ...' products and cancels or writes them
 | TC-EXP-040 | filters survive a reload and the Company filter still shows the company's name | Filter, reload the page | Filters kept, company name shown | P2 | Fail | The box shows '294'. | BUG-EXP-008 |  |
 | TC-EXP-041 | changing a filter goes back to page 1 | On page 2, search | Back to page 1 | P2 | Pass | As expected |  |  |
 | TC-EXP-042 | hand-edited URL values do not break the page | Edit the address with wrong values | The page opens without an error | P3 | Pass | As expected |  |  |
-| TC-EXP-048 | search finds a batch number (owner, 2026-12-14) | Search a batch number from the list | The row of that batch | P2 | Fail | 'No expired products found'. | BUG-EXP-016 | Seen in a manual check; the automated test has not been run yet |
+| TC-EXP-048 | search finds a batch number (owner, 2026-12-14) | Search a batch number from the list | The row of that batch | P2 | Fail | 'No expired products found'. | BUG-EXP-016 |  |
 
 ### 3.3 Paging
 
@@ -126,11 +126,12 @@ The run buys its own batches of 'QA EXP ...' products and cancels or writes them
 | TC-EXP-083 | correcting the expiry in Edit Inventory moves the batch to the right bucket | Change the expiry of a purchase to +5 days | The batch moves to 1 week | P1 | Pass | As expected |  |  |
 | TC-EXP-084 | a sale takes the near-expiry batch first and lowers its row; the expired batch is not touched | Sell a product with an expired, a near and a later batch; cancel the sale | The near batch is sold first; cancel gives it back | P1 | Pass | As expected |  |  |
 | TC-EXP-085 | My Products shows the same expired pieces | Compare My Products 'Expired' | The same pieces | P2 | Pass | As expected |  |  |
-| TC-EXP-086 | the My Products 'Expiring' card names the days set in Product Config (owner, 2026-12-14) | Set Expired Notification Days to 30; read the card on My Products | 'Expiring ≤30d' | P2 | Fail | 0, 93 and 322 pieces for 0, 7 and 30 days. On 0 the card shows 0 while 39 batches (1,589 pieces) expire within 90 days. | BUG-EXP-012 | Label and setting seen in earlier runs; the changed test has not been run yet |
+| TC-EXP-086 | the My Products 'Expiring' card names the days set in Product Config (owner, 2026-12-14) | Set Expired Notification Days to 30; read the card on My Products | 'Expiring ≤30d' | P2 | Fail | 0, 93 and 322 pieces for 0, 7 and 30 days. On 0 the card shows 0 while 39 batches (1,589 pieces) expire within 90 days. | BUG-EXP-012 |  |
 | TC-EXP-087 | Product Config > Expired Notification Days drives the Dashboard 'Expiring Soon' count, not this page | Set Expired Notification Days to 0, 7, 30 | Dashboard 'Expiring Soon' follows; this page does not change | P2 | Pass | As expected |  |  |
 | TC-EXP-088 | Dashboard Expiring Stock lists the soonest batches with the same label as this page | Compare Dashboard Expiring Stock | The soonest batches in the same order | P2 | Pass | As expected |  |  |
 | TC-EXP-089 | a batch that is not expired has the same days left on the Dashboard and on this page (run in a pharmacy with few expired ones) | Compare days left on the Dashboard and here (B-2) | The same number | P2 | Fail | daysLeft 0, 6, 29, -1, -30. A batch that expires tomorrow has 0 days left. On the Dashboard of B-2 (604) Expiring Stock shows 26, 48, 62 and 80 days left; Expired Products shows 27, 49, 63 and 81 for the same batches. | BUG-EXP-003 | Run in B-2 (604) |
 | TC-EXP-095 | Expired Notification Days starts with 30 in a new pharmacy (owner, 2026-12-14) | Open a new pharmacy; read Product Config > Expired Notification Days | 30 | P2 | Not Run |  |  | Needs a new pharmacy |
+| TC-EXP-097 | a batch is still sold on its expiry date, before later batches (owner, 2026-12-14) | Buy one batch that expires today and one later; sell 2 pieces; cancel the sale | The batch that expires today is sold first | P1 | Fail | Only today's batch: the product is not offered on the Sale screen, and the API refuses the sale with 400 'Not enough sellable stock ... 0 sellable (expired batches can't be sold)'. With a later batch: 2 pieces are taken from the later batch, today's batch stays at 3. | BUG-EXP-017 |  |
 
 ### 3.7 Roles and subscription
 
@@ -150,6 +151,6 @@ The run buys its own batches of 'QA EXP ...' products and cancels or writes them
 
 ## 5. Owner answers (2026-12-14)
 
-1. A batch is valid for the whole of its expiry date and expires the day after. The page lists it as expired a day early (BUG-EXP-015).
+1. A batch is valid for the whole of its expiry date and expires the day after. The page lists it as expired a day early (BUG-EXP-015) and it cannot be sold on that day (BUG-EXP-017).
 2. The search must also find batch numbers (BUG-EXP-016).
 3. 'Expiring Soon' (Dashboard) and the 'Expiring' card (My Products) follow Product Config > Expired Notification Days, with 30 days as the default. The fixed '≤90d' in the label is wrong (BUG-EXP-012).
